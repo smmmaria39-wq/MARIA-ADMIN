@@ -1,12 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-
-    <!-- Preserve desktop layout on mobile devices -->
-    <meta name="viewport" content="width=1024">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111827">
 
     <title>Orders | SMMMARIA Admin</title>
@@ -33,18 +29,43 @@
     <link rel="stylesheet" href="assets/css/theme-dark.css">
 
     <style>
-        /* Keep the desktop admin layout */
+        /* ===============================
+           ORDERS PAGE
+        =============================== */
+
+        /* Prevent decorative black circles or overlays */
+        body::before,
+        body::after,
+        .app-container::before,
+        .app-container::after,
+        .main-wrapper::before,
+        .main-wrapper::after,
+        .content-area::before,
+        .content-area::after {
+            content: none !important;
+            display: none !important;
+        }
+
         html,
         body {
-            min-width: 1024px;
             width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
         }
 
         .app-container {
-            min-width: 1024px;
+            width: 100%;
+            min-width: 0;
         }
 
-        /* Sidebar icons */
+        button {
+            cursor: pointer;
+        }
+
+        /* ===============================
+           SIDEBAR ICONS
+        =============================== */
+
         .sidebar__link {
             display: flex;
             align-items: center;
@@ -66,23 +87,10 @@
             flex: 1;
         }
 
-        /* Button icons */
-        .btn svg {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            vertical-align: middle;
-        }
+        /* ===============================
+           TOOLBAR
+        =============================== */
 
-        button {
-            cursor: pointer;
-        }
-
-        /* Toolbar */
         .orders-toolbar {
             display: flex;
             align-items: center;
@@ -97,18 +105,17 @@
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
+            flex: 1;
         }
 
         #orders-search {
-            min-width: 260px;
+            min-width: 240px;
+            flex: 1;
         }
 
-        #orders-status-filter {
-            min-width: 160px;
-        }
-
+        #orders-status-filter,
         #orders-user-filter {
-            min-width: 180px;
+            min-width: 160px;
         }
 
         .orders-actions {
@@ -118,14 +125,18 @@
             gap: 8px;
         }
 
-        /* Orders table */
+        /* ===============================
+           TABLE
+        =============================== */
+
         .table-responsive {
             width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         #orders-table {
-            min-width: 1200px;
+            min-width: 1100px;
             width: 100%;
         }
 
@@ -134,7 +145,10 @@
             white-space: nowrap;
         }
 
-        /* User orders view */
+        /* ===============================
+           USER ORDERS VIEW
+        =============================== */
+
         #user-orders-view {
             display: none;
         }
@@ -145,7 +159,7 @@
 
         .user-info-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
             margin-bottom: 20px;
         }
@@ -156,6 +170,7 @@
             border-radius: 10px;
             background: var(--card-bg, #1e293b);
             overflow-wrap: anywhere;
+            min-width: 0;
         }
 
         .user-info-label {
@@ -187,7 +202,10 @@
             gap: 8px;
         }
 
-        /* Modal */
+        /* ===============================
+           ORDER DETAILS MODAL
+        =============================== */
+
         #order-details-modal {
             display: none;
         }
@@ -205,7 +223,7 @@
 
         .order-details-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(200px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
 
@@ -214,6 +232,7 @@
             border: 1px solid var(--border-color, #334155);
             border-radius: 8px;
             overflow-wrap: anywhere;
+            min-width: 0;
         }
 
         .order-detail-label {
@@ -232,11 +251,39 @@
             display: none !important;
         }
 
-        @media (max-width: 1024px) {
-            html,
-            body,
-            .app-container {
-                min-width: 1024px;
+        /* ===============================
+           MOBILE
+        =============================== */
+
+        @media (max-width: 768px) {
+            .user-info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .orders-toolbar {
+                align-items: stretch;
+            }
+
+            .orders-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            #orders-search,
+            #orders-status-filter,
+            #orders-user-filter {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .order-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .user-info-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -247,6 +294,7 @@
 <div class="app-container">
 
     <!-- ================= SIDEBAR ================= -->
+
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar__header">
@@ -297,7 +345,7 @@
                     </a>
                 </li>
 
-                <li class="sidebar__item">
+                <li class="sidebar__item active">
                     <a href="orders.html" class="sidebar__link active" aria-current="page">
                         <svg viewBox="0 0 24 24">
                             <path d="M12 3v12"></path>
@@ -305,7 +353,6 @@
                             <rect x="4" y="15" width="16" height="6" rx="1"></rect>
                         </svg>
                         <span class="link-text">Orders</span>
-                        <span class="badge badge--notification">5</span>
                     </a>
                 </li>
 
@@ -374,7 +421,6 @@
                             <path d="M7 15h4"></path>
                         </svg>
                         <span class="link-text">Payments</span>
-                        <span class="badge badge--notification">2</span>
                     </a>
                 </li>
 
@@ -537,9 +583,11 @@
     </aside>
 
     <!-- ================= MAIN WRAPPER ================= -->
+
     <div class="main-wrapper">
 
         <!-- ================= NAVBAR ================= -->
+
         <header class="navbar">
 
             <div class="navbar__left">
@@ -559,6 +607,7 @@
                 </button>
 
                 <div class="navbar__search">
+
                     <svg viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -569,6 +618,7 @@
                         placeholder="Search users, orders, IDs..."
                         class="navbar__search-input"
                         aria-label="Global search">
+
                 </div>
 
             </div>
@@ -580,24 +630,14 @@
                     <span class="status-text">System Operational</span>
                 </div>
 
-                <a
-                    href="payments.html"
-                    class="navbar__icon-btn"
-                    aria-label="Payments"
-                    title="Payments">
-
+                <a href="payments.html" class="navbar__icon-btn" title="Payments">
                     <svg viewBox="0 0 24 24">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
                         <path d="M10 21h4"></path>
                     </svg>
                 </a>
 
-                <a
-                    href="support.html"
-                    class="navbar__icon-btn"
-                    aria-label="Support"
-                    title="Support">
-
+                <a href="support.html" class="navbar__icon-btn" title="Support">
                     <svg viewBox="0 0 24 24">
                         <path d="M4 4h16v13H9l-5 4V4z"></path>
                     </svg>
@@ -607,12 +647,12 @@
                     type="button"
                     class="navbar__icon-btn"
                     id="theme-toggle"
-                    aria-label="Toggle theme"
-                    title="Toggle light/dark theme">
+                    title="Toggle theme">
 
                     <svg viewBox="0 0 24 24">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
+
                 </button>
 
                 <a href="profile.html" class="navbar__profile">
@@ -631,11 +671,11 @@
         </header>
 
         <!-- ================= PAGE CONTENT ================= -->
+
         <main class="content-area">
 
             <div class="breadcrumb">
-                <a href="dashboard.html">Admin</a>
-                /
+                <a href="dashboard.html">Admin</a> /
                 <span>Orders</span>
             </div>
 
@@ -648,8 +688,7 @@
                     <button
                         type="button"
                         class="btn btn--outline"
-                        id="export-orders-csv"
-                        title="Export all orders to CSV">
+                        id="export-orders-csv">
 
                         Export CSV
                     </button>
@@ -657,8 +696,7 @@
                     <button
                         type="button"
                         class="btn btn--outline"
-                        id="export-orders-json"
-                        title="Export all orders">
+                        id="export-orders-json">
 
                         Export Data
                     </button>
@@ -667,7 +705,8 @@
 
             </div>
 
-            <!-- ================= ALL ORDERS VIEW ================= -->
+            <!-- ================= ALL ORDERS ================= -->
+
             <section id="all-orders-view">
 
                 <div class="card table-card">
@@ -685,13 +724,13 @@
 
                             <select
                                 id="orders-status-filter"
-                                class="form-input form-select form-input--sm"
-                                aria-label="Filter orders by status">
+                                class="form-input form-select form-input--sm">
 
                                 <option value="all">All Statuses</option>
                                 <option value="completed">Completed</option>
                                 <option value="pending">Pending</option>
                                 <option value="processing">Processing</option>
+                                <option value="in_progress">In Progress</option>
                                 <option value="partial">Partial</option>
                                 <option value="canceled">Canceled</option>
                                 <option value="failed">Failed</option>
@@ -703,7 +742,7 @@
                                 id="orders-user-filter"
                                 class="form-input form-input--sm"
                                 placeholder="Filter by username..."
-                                aria-label="Filter orders by username">
+                                aria-label="Filter by username">
 
                         </div>
 
@@ -753,37 +792,12 @@
 
                     </div>
 
-                    <div class="pagination" id="orders-pagination">
-
-                        <button
-                            type="button"
-                            class="btn btn--outline btn--sm"
-                            id="orders-prev"
-                            disabled>
-                            Prev
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn btn--primary btn--sm"
-                            id="orders-page-current">
-                            1
-                        </button>
-
-                        <button
-                            type="button"
-                            class="btn btn--outline btn--sm"
-                            id="orders-next">
-                            Next
-                        </button>
-
-                    </div>
-
                 </div>
 
             </section>
 
-            <!-- ================= SINGLE USER ORDERS VIEW ================= -->
+            <!-- ================= USER ORDERS ================= -->
+
             <section id="user-orders-view">
 
                 <div class="page-header">
@@ -820,7 +834,8 @@
 
                 </div>
 
-                <!-- User account information -->
+                <!-- User information -->
+
                 <div class="card">
 
                     <h2 class="card__title">
@@ -878,7 +893,8 @@
 
                 </div>
 
-                <!-- Selected user's orders -->
+                <!-- User orders table -->
+
                 <div class="card table-card">
 
                     <div class="user-orders-header">
@@ -939,17 +955,17 @@
         </main>
 
         <!-- ================= FOOTER ================= -->
-        <footer class="footer">
 
+        <footer class="footer">
             <p class="footer__text">
                 © 2026 SMMMARIA Admin Panel. All rights reserved.
             </p>
-
         </footer>
 
     </div>
 
     <!-- ================= ORDER DETAILS MODAL ================= -->
+
     <div
         class="modal"
         id="order-details-modal"
@@ -971,18 +987,19 @@
                     type="button"
                     class="modal__close"
                     id="close-order-details"
-                    aria-label="Close order details">
+                    aria-label="Close">
 
                     ×
+
                 </button>
 
             </div>
 
             <div class="modal__body">
 
-                <div class="order-details-grid" id="order-details-content">
-
-                    <!-- JavaScript inserts order details here -->
+                <div
+                    class="order-details-grid"
+                    id="order-details-content">
 
                 </div>
 
@@ -996,6 +1013,7 @@
                     id="close-order-details-footer">
 
                     Close
+
                 </button>
 
             </div>
@@ -1004,10 +1022,8 @@
 
     </div>
 
-    <!-- Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-    <!-- Application -->
     <script type="module" src="assets/js/app.js"></script>
 
 </div>
