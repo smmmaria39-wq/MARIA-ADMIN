@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
 
-    <!-- Preserve desktop-width layout -->
+    <!-- Keep desktop layout on mobile -->
     <meta name="viewport" content="width=1024">
 
     <meta name="theme-color" content="#111827">
@@ -12,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
+    <!-- CSS -->
     <link rel="stylesheet" href="assets/css/reset.css">
     <link rel="stylesheet" href="assets/css/variables.css">
     <link rel="stylesheet" href="assets/css/typography.css">
@@ -30,31 +32,56 @@
     <link rel="stylesheet" href="assets/css/theme-light.css">
     <link rel="stylesheet" href="assets/css/theme-dark.css">
 
+    <!-- Page-specific corrections -->
     <style>
-        /* Preserve the desktop admin layout */
+        /* Force desktop layout */
         html,
         body {
-            min-width: 1024px;
             width: 100%;
+            min-width: 1024px;
+            margin: 0;
+            overflow-x: auto;
         }
 
         .app-container {
             min-width: 1024px;
+            width: 100%;
         }
 
-        /* Sidebar icons */
+        .main-wrapper {
+            min-width: 810px;
+        }
+
+        /* Prevent unwanted black overlay */
+        #sidebar-overlay,
+        .sidebar-overlay {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            position: static !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            z-index: 100;
+        }
+
         .sidebar__link {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .sidebar__link svg {
             width: 18px;
             height: 18px;
             flex-shrink: 0;
-            stroke: currentColor;
             fill: none;
+            stroke: currentColor;
             stroke-width: 1.8;
             stroke-linecap: round;
             stroke-linejoin: round;
@@ -64,25 +91,32 @@
             flex: 1;
         }
 
-        .sidebar__collapse-btn,
+        .sidebar__item.active .sidebar__link {
+            font-weight: 600;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: relative;
+            z-index: 110;
+        }
+
         .navbar__toggle,
-        .navbar__icon-btn {
+        .navbar__icon-btn,
+        .sidebar__collapse-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
         }
 
-        .navbar__icon-btn svg,
         .navbar__toggle svg,
+        .navbar__icon-btn svg,
         .sidebar__collapse-btn svg {
             pointer-events: none;
         }
 
-        .sidebar__item.active .sidebar__link {
-            font-weight: 600;
-        }
-
+        /* Search and filters */
         .table-toolbar {
             display: flex;
             align-items: center;
@@ -103,19 +137,45 @@
         }
 
         #status-filter {
-            min-width: 150px;
+            min-width: 160px;
         }
 
+        /* Desktop table */
         .table-responsive {
+            width: 100%;
             overflow-x: auto;
         }
 
-        .table {
+        .table.datatable {
             min-width: 1100px;
+            width: 100%;
         }
 
-        .page-actions .btn {
+        .table.datatable th,
+        .table.datatable td {
+            white-space: nowrap;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        button,
+        .btn {
             cursor: pointer;
+        }
+
+        /* Ensure the page itself is not covered by pseudo-elements */
+        body::before,
+        body::after,
+        .app-container::before,
+        .app-container::after {
+            pointer-events: none;
         }
     </style>
 </head>
@@ -124,295 +184,268 @@
 
 <div class="app-container">
 
-    <!-- ================= SIDEBAR ================= -->
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar__header">
-
             <a href="dashboard.html" class="sidebar__logo">
                 SMM<span class="text-gold">MARIA</span>
             </a>
 
-            <button
-                type="button"
-                class="sidebar__collapse-btn"
-                id="collapse-btn"
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar">
-
-                <svg viewBox="0 0 24 24">
+            <button type="button"
+                    class="sidebar__collapse-btn"
+                    id="collapse-btn"
+                    aria-label="Collapse sidebar"
+                    title="Collapse sidebar">
+                <svg viewBox="0 0 24 24" width="20" height="20">
                     <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
-
             </button>
         </div>
 
         <nav class="sidebar__nav" aria-label="Main navigation">
-
             <ul class="sidebar__menu">
 
-                <!-- Dashboard -->
                 <li class="sidebar__item">
                     <a href="dashboard.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
                         </svg>
                         <span class="link-text">Dashboard</span>
                     </a>
                 </li>
 
-                <!-- Users -->
                 <li class="sidebar__item active">
                     <a href="users.html" class="sidebar__link" aria-current="page">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="9" cy="8" r="3"></circle>
-                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
-                            <path d="M16 5.5a3 3 0 0 1 0 5.5"></path>
-                            <path d="M18 14c2 1 3 3 3 6"></path>
+                            <circle cx="9" cy="8" r="3"/>
+                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                            <path d="M16 5.5a3 3 0 0 1 0 5.5"/>
+                            <path d="M18 14c2 1 3 3 3 6"/>
                         </svg>
                         <span class="link-text">Users</span>
                     </a>
                 </li>
 
-                <!-- Orders -->
                 <li class="sidebar__item">
                     <a href="orders.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M12 3v12"></path>
-                            <path d="m8 11 4 4 4-4"></path>
-                            <rect x="4" y="15" width="16" height="6" rx="1"></rect>
+                            <path d="M12 3v12"/>
+                            <path d="m8 11 4 4 4-4"/>
+                            <rect x="4" y="15" width="16" height="6" rx="1"/>
                         </svg>
                         <span class="link-text">Orders</span>
                     </a>
                 </li>
 
-                <!-- Services -->
                 <li class="sidebar__item">
                     <a href="services.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                            <path d="m16 16 5 5"></path>
+                            <circle cx="10.5" cy="10.5" r="6.5"/>
+                            <path d="m16 16 5 5"/>
                         </svg>
                         <span class="link-text">Services</span>
                     </a>
                 </li>
 
-                <!-- Categories -->
                 <li class="sidebar__item">
                     <a href="categories.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M5 5h14"></path>
-                            <path d="M5 12h14"></path>
-                            <path d="M5 19h14"></path>
+                            <path d="M5 5h14"/>
+                            <path d="M5 12h14"/>
+                            <path d="M5 19h14"/>
                         </svg>
                         <span class="link-text">Categories</span>
                     </a>
                 </li>
 
-                <!-- Account Inventory -->
                 <li class="sidebar__item">
                     <a href="admin-accounts.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                            <circle cx="9" cy="10" r="2"></circle>
-                            <path d="M6 16c0-2 1.3-3 3-3s3 1 3 3"></path>
-                            <path d="M15 9h3"></path>
-                            <path d="M15 13h3"></path>
+                            <rect x="3" y="4" width="18" height="16" rx="2"/>
+                            <circle cx="9" cy="10" r="2"/>
+                            <path d="M6 16c0-2 1.3-3 3-3s3 1 3 3"/>
+                            <path d="M15 9h3"/>
+                            <path d="M15 13h3"/>
                         </svg>
                         <span class="link-text">Account Inventory</span>
                     </a>
                 </li>
 
-                <!-- Suppliers -->
                 <li class="sidebar__item">
                     <a href="suppliers.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="2" y="7" width="13" height="11"></rect>
-                            <path d="M15 10h4l3 4v4h-7"></path>
-                            <circle cx="6.5" cy="19" r="2"></circle>
-                            <circle cx="18.5" cy="19" r="2"></circle>
+                            <rect x="2" y="7" width="13" height="11"/>
+                            <path d="M15 10h4l3 4v4h-7"/>
+                            <circle cx="6.5" cy="19" r="2"/>
+                            <circle cx="18.5" cy="19" r="2"/>
                         </svg>
                         <span class="link-text">Suppliers</span>
                     </a>
                 </li>
 
-                <!-- Wallets -->
                 <li class="sidebar__item">
                     <a href="wallets.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="15" rx="2"></rect>
-                            <path d="M3 9h18"></path>
-                            <path d="M7 15h4"></path>
+                            <rect x="3" y="5" width="18" height="15" rx="2"/>
+                            <path d="M3 9h18"/>
+                            <path d="M7 15h4"/>
                         </svg>
                         <span class="link-text">Wallets</span>
                     </a>
                 </li>
 
-                <!-- Payments -->
                 <li class="sidebar__item">
                     <a href="payments.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                            <path d="M3 10h18"></path>
-                            <path d="M7 15h4"></path>
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 10h18"/>
+                            <path d="M7 15h4"/>
                         </svg>
                         <span class="link-text">Payments</span>
                     </a>
                 </li>
 
-                <!-- Tickets -->
                 <li class="sidebar__item">
                     <a href="tickets.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M4 4h16v13H9l-5 4V4z"></path>
+                            <path d="M4 4h16v13H9l-5 4V4z"/>
                         </svg>
                         <span class="link-text">Tickets</span>
                     </a>
                 </li>
 
-                <!-- Live Chat / Support -->
                 <li class="sidebar__item">
                     <a href="support.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="9" cy="8" r="3"></circle>
-                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
-                            <path d="M17 7h4"></path>
-                            <path d="M17 11h4"></path>
-                            <path d="M17 15h4"></path>
+                            <circle cx="9" cy="8" r="3"/>
+                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                            <path d="M17 7h4"/>
+                            <path d="M17 11h4"/>
+                            <path d="M17 15h4"/>
                         </svg>
                         <span class="link-text">Live Chat</span>
                     </a>
                 </li>
 
-                <!-- Affiliates -->
                 <li class="sidebar__item">
                     <a href="affiliates.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M8 12h8"></path>
-                            <path d="M12 8v8"></path>
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M8 12h8"/>
+                            <path d="M12 8v8"/>
                         </svg>
                         <span class="link-text">Affiliates</span>
                     </a>
                 </li>
 
-                <!-- Announcements -->
                 <li class="sidebar__item">
                     <a href="announcements.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="m3 11 18-7-5 17-4-7-5-3z"></path>
-                            <path d="m12 14 4 4"></path>
+                            <path d="m3 11 18-7-5 17-4-7-5-3z"/>
+                            <path d="m12 14 4 4"/>
                         </svg>
                         <span class="link-text">Announcements</span>
                     </a>
                 </li>
 
-                <!-- Reports -->
                 <li class="sidebar__item">
                     <a href="reports.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M4 20V10"></path>
-                            <path d="M10 20V4"></path>
-                            <path d="M16 20v-7"></path>
-                            <path d="M22 20v-12"></path>
+                            <path d="M4 20V10"/>
+                            <path d="M10 20V4"/>
+                            <path d="M16 20v-7"/>
+                            <path d="M22 20v-12"/>
                         </svg>
                         <span class="link-text">Reports</span>
                     </a>
                 </li>
 
-                <!-- Settings -->
                 <li class="sidebar__item">
                     <a href="settings.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.3h-2.4v-.3a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1-1.7-1.7.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H6.1V9.4h.3a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1 1.7-1.7.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5v-.3h2.4v.3a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1h.3v2.4h-.3a1.7 1.7 0 0 0-1.5 1z"></path>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.3h-2.4v-.3a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1-1.7-1.7.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H6.1V9.4h.3a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1 1.7-1.7.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5v-.3h2.4v.3a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1h.3v2.4h-.3a1.7 1.7 0 0 0-1.5 1z"/>
                         </svg>
                         <span class="link-text">Settings</span>
                     </a>
                 </li>
 
-                <!-- Profile -->
                 <li class="sidebar__item">
                     <a href="profile.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="8" r="3"></circle>
-                            <path d="M5 20c0-4 3-6 7-6s7 2 7 6"></path>
+                            <circle cx="12" cy="8" r="3"/>
+                            <path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>
                         </svg>
                         <span class="link-text">Profile</span>
                     </a>
                 </li>
 
-                <!-- Child Panels -->
                 <li class="sidebar__item">
                     <a href="child-panels.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="3" width="8" height="8" rx="1"></rect>
-                            <rect x="13" y="3" width="8" height="8" rx="1"></rect>
-                            <rect x="3" y="13" width="8" height="8" rx="1"></rect>
-                            <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+                            <rect x="3" y="3" width="8" height="8" rx="1"/>
+                            <rect x="13" y="3" width="8" height="8" rx="1"/>
+                            <rect x="3" y="13" width="8" height="8" rx="1"/>
+                            <rect x="13" y="13" width="8" height="8" rx="1"/>
                         </svg>
                         <span class="link-text">Child Panels</span>
                     </a>
                 </li>
 
-                <!-- Create Child Panels -->
                 <li class="sidebar__item">
                     <a href="create-child-panel.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 8v8"></path>
-                            <path d="M8 12h8"></path>
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v8"/>
+                            <path d="M8 12h8"/>
                         </svg>
                         <span class="link-text">Create Child Panels</span>
                     </a>
                 </li>
 
-                <!-- Child Panels Wallet -->
                 <li class="sidebar__item">
                     <a href="child-panel-wallet.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="15" rx="2"></rect>
-                            <path d="M3 9h18"></path>
-                            <path d="M7 15h4"></path>
+                            <rect x="3" y="5" width="18" height="15" rx="2"/>
+                            <path d="M3 9h18"/>
+                            <path d="M7 15h4"/>
                         </svg>
                         <span class="link-text">Child Panels Wallet</span>
                     </a>
                 </li>
 
-                <!-- Child Panels Details -->
                 <li class="sidebar__item">
                     <a href="child-panel-details.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M5 3h10l4 4v14H5z"></path>
-                            <path d="M15 3v5h4"></path>
-                            <path d="M8 12h8"></path>
-                            <path d="M8 16h8"></path>
+                            <path d="M5 3h10l4 4v14H5z"/>
+                            <path d="M15 3v5h4"/>
+                            <path d="M8 12h8"/>
+                            <path d="M8 16h8"/>
                         </svg>
                         <span class="link-text">Child Panels Details</span>
                     </a>
                 </li>
 
-                <!-- API Clients -->
                 <li class="sidebar__item">
                     <a href="api-clients.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                            <path d="m8 10-2 2 2 2"></path>
-                            <path d="m16 10 2 2-2 2"></path>
-                            <path d="m14 9-4 6"></path>
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m8 10-2 2 2 2"/>
+                            <path d="m16 10 2 2-2 2"/>
+                            <path d="m14 9-4 6"/>
                         </svg>
                         <span class="link-text">API Clients</span>
                     </a>
                 </li>
 
-                <!-- API Activity -->
                 <li class="sidebar__item">
                     <a href="api-activity.html" class="sidebar__link">
                         <svg viewBox="0 0 24 24">
-                            <path d="M3 12h4l3-8 4 16 3-8h4"></path>
+                            <path d="M3 12h4l3-8 4 16 3-8h4"/>
                         </svg>
                         <span class="link-text">API Activity</span>
                     </a>
@@ -421,13 +454,13 @@
             </ul>
         </nav>
 
-        <!-- Logout -->
+        <!-- SIDEBAR LOGOUT -->
         <div class="sidebar__footer">
             <a href="login.html" class="sidebar__link sidebar__link--logout">
                 <svg viewBox="0 0 24 24">
-                    <path d="M10 17l5-5-5-5"></path>
-                    <path d="M15 12H3"></path>
-                    <path d="M12 3h8v18h-8"></path>
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h8v18h-8"/>
                 </svg>
                 <span class="link-text">Logout</span>
             </a>
@@ -435,179 +468,134 @@
 
     </aside>
 
-    <!-- ================= MAIN WRAPPER ================= -->
+    <!-- MAIN CONTENT -->
     <div class="main-wrapper">
 
-        <!-- ================= NAVBAR ================= -->
+        <!-- NAVBAR -->
         <header class="navbar">
 
             <div class="navbar__left">
 
-                <!-- Mobile / Sidebar Toggle -->
-                <button
-                    type="button"
-                    class="navbar__toggle"
-                    id="mobile-menu-toggle"
-                    aria-label="Open navigation"
-                    title="Open navigation">
-
-                    <svg viewBox="0 0 24 24">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                <button type="button"
+                        class="navbar__toggle"
+                        id="mobile-menu-toggle"
+                        aria-label="Toggle sidebar"
+                        title="Toggle sidebar">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
                     </svg>
-
                 </button>
 
-                <!-- Global Search -->
                 <div class="navbar__search">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
 
-                    <input
-                        type="search"
-                        placeholder="Search users, orders, IDs..."
-                        class="navbar__search-input"
-                        aria-label="Global search">
+                    <input type="search"
+                           placeholder="Search users, orders, IDs..."
+                           class="navbar__search-input"
+                           aria-label="Global search">
                 </div>
 
             </div>
 
             <div class="navbar__right">
 
-                <!-- System Status -->
                 <div class="system-status">
                     <span class="status-dot status-dot--success"></span>
                     <span class="status-text">System Operational</span>
                 </div>
 
-                <!-- Notifications -->
-                <a
-                    href="payments.html"
-                    class="navbar__icon-btn"
-                    aria-label="Payments and notifications"
-                    title="Payments">
-
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                        <path d="M10 21h4"></path>
+                <a href="payments.html"
+                   class="navbar__icon-btn"
+                   aria-label="Payments"
+                   title="Payments">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21h4"/>
                     </svg>
-
                 </a>
 
-                <!-- Support -->
-                <a
-                    href="support.html"
-                    class="navbar__icon-btn"
-                    aria-label="Support"
-                    title="Support">
-
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 4h16v13H9l-5 4V4z"></path>
+                <a href="support.html"
+                   class="navbar__icon-btn"
+                   aria-label="Support"
+                   title="Support">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M4 4h16v13H9l-5 4V4z"/>
                     </svg>
-
                 </a>
 
-                <!-- Theme Toggle -->
-                <button
-                    type="button"
-                    class="navbar__icon-btn"
-                    id="theme-toggle"
-                    aria-label="Toggle theme"
-                    title="Toggle light/dark theme">
-
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                <button type="button"
+                        class="navbar__icon-btn"
+                        id="theme-toggle"
+                        aria-label="Toggle theme"
+                        title="Toggle theme">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                     </svg>
-
                 </button>
 
-                <!-- Admin Profile -->
                 <a href="profile.html" class="navbar__profile">
-
                     <div class="avatar">AD</div>
-
                     <div class="profile__info">
                         <span class="profile__name">Admin User</span>
                         <span class="profile__role">Super Admin</span>
                     </div>
-
                 </a>
 
             </div>
-
         </header>
 
-        <!-- ================= PAGE CONTENT ================= -->
+        <!-- PAGE CONTENT -->
         <main class="content-area">
 
-            <!-- Breadcrumb -->
             <div class="breadcrumb">
                 <a href="dashboard.html">Admin</a>
                 /
                 <span>Users</span>
             </div>
 
-            <!-- Page Header -->
             <div class="page-header">
-
                 <h1 class="page-title">User Management</h1>
 
                 <div class="page-actions">
-
-                    <button
-                        type="button"
-                        class="btn btn--primary"
-                        id="add-user-btn"
-                        title="Add User">
-
+                    <button type="button"
+                            class="btn btn--primary"
+                            id="add-user-btn"
+                            title="Add User">
                         + Add User
-
                     </button>
-
                 </div>
-
             </div>
 
-            <!-- ================= USERS TABLE ================= -->
+            <!-- USERS TABLE CARD -->
             <div class="card table-card">
 
-                <!-- Toolbar -->
                 <div class="table-toolbar">
-
                     <div class="table-filters">
 
-                        <!-- Search Users -->
-                        <input
-                            type="search"
-                            id="user-search"
-                            class="form-input form-input--sm"
-                            placeholder="Search users..."
-                            aria-label="Search users">
+                        <input type="search"
+                               id="user-search"
+                               class="form-input form-input--sm"
+                               placeholder="Search users..."
+                               aria-label="Search users">
 
-                        <!-- Status Filter -->
-                        <select
-                            id="status-filter"
-                            class="form-input form-select form-input--sm"
-                            aria-label="Filter by user status">
-
+                        <select id="status-filter"
+                                class="form-input form-select form-input--sm"
+                                aria-label="Filter by status">
                             <option value="all">All Statuses</option>
                             <option value="active">Active</option>
                             <option value="suspended">Suspended</option>
-
                         </select>
 
                     </div>
-
                 </div>
 
-                <!-- Table -->
                 <div class="table-responsive">
-
                     <table class="table datatable">
-
                         <thead>
                             <tr>
                                 <th>User ID</th>
@@ -630,33 +618,28 @@
                                 </td>
                             </tr>
                         </tbody>
-
                     </table>
-
                 </div>
 
-                <!-- Pagination Placeholder -->
+                <!-- PAGINATION -->
                 <div class="pagination" id="users-pagination">
 
-                    <button
-                        type="button"
-                        class="btn btn--outline btn--sm"
-                        id="users-prev"
-                        disabled>
+                    <button type="button"
+                            class="btn btn--outline btn--sm"
+                            id="users-prev"
+                            disabled>
                         Prev
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn--primary btn--sm"
-                        id="users-page-current">
+                    <button type="button"
+                            class="btn btn--primary btn--sm"
+                            id="users-page-current">
                         1
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn--outline btn--sm"
-                        id="users-next">
+                    <button type="button"
+                            class="btn btn--outline btn--sm"
+                            id="users-next">
                         Next
                     </button>
 
@@ -666,7 +649,7 @@
 
         </main>
 
-        <!-- ================= FOOTER ================= -->
+        <!-- FOOTER -->
         <footer class="footer">
             <p class="footer__text">
                 © 2026 SMMMARIA Admin Panel. All rights reserved.
@@ -675,8 +658,10 @@
 
     </div>
 
-    <!-- Sidebar Overlay -->
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <!-- Overlay deliberately disabled -->
+    <div id="sidebar-overlay"
+         class="sidebar-overlay"
+         aria-hidden="true"></div>
 
 </div>
 
