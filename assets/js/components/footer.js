@@ -1,4 +1,10 @@
+// ===============================================
+// Footer Component
+// ===============================================
 export function initFooter() {
-  const text = document.querySelector('.footer__text');
-  if (text) text.textContent = `© ${new Date().getFullYear()} SMMMARIA Admin Panel. All rights reserved.`;
+ const footer = document.querySelector('.footer__text');
+ if (footer) {
+  const year = new Date().getFullYear();
+  footer.textContent = `© ${year} SMMMARIA Admin Panel. All rights reserved.`;
+ }
 }
