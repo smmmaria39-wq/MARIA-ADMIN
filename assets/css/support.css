@@ -260,3 +260,7 @@
         color: var(--color-gold);
     }
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Support and chat layout refinements */
+.chat-admin-card,.chat-layout,.inbox-layout{min-width:0;overflow:hidden;border:1px solid var(--border-color);border-radius:var(--radius-lg);background:var(--bg-card)}.chat-admin-card{display:flex;flex-direction:column}.chat-messages,.inbox-chat-messages,.message-list{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.chat-message,.message-bubble{max-width:min(78%,620px);overflow-wrap:anywhere}.chat-input-area,.chat-composer{display:flex;align-items:flex-end;gap:.5rem;padding:.75rem;border-top:1px solid var(--border-color);background:var(--bg-card)}.chat-input-area textarea,.chat-composer textarea{flex:1;min-width:0;max-height:140px}.conversation-list{overflow-y:auto;overscroll-behavior:contain}.back-to-tickets-btn{align-items:center;gap:.4rem}

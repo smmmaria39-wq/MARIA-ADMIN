@@ -58,3 +58,7 @@
     justify-content: flex-end;
     gap: var(--spacing-sm);
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Modal accessibility, viewport fit and mobile sheet */
+.modal-overlay{padding:clamp(12px,3vw,24px);padding-top:calc(clamp(12px,3vw,24px) + var(--safe-top));padding-bottom:calc(clamp(12px,3vw,24px) + var(--safe-bottom));overscroll-behavior:contain}.modal,.modal-dialog,.modal-content{max-width:min(100%,720px);max-height:calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));overflow:auto;-webkit-overflow-scrolling:touch}.modal-header,.modal-footer{position:sticky;background:var(--bg-card);z-index:1}.modal-header{top:0}.modal-footer{bottom:0}.modal-close,.close-btn{min-width:var(--touch-target);min-height:var(--touch-target);display:grid;place-items:center}.modal-body{min-width:0}

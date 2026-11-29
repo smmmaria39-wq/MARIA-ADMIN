@@ -76,3 +76,7 @@ html[data-theme="dark"] .text-link:hover {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Type scale refinements */
+body{font-family:var(--font-sans,Inter,system-ui,-apple-system,sans-serif);font-size:var(--fs-base,16px);line-height:1.55;color:var(--text-primary)}h1,h2,h3,h4,h5,h6,.page-title{font-family:var(--font-heading,Inter,system-ui,sans-serif);line-height:1.25;letter-spacing:-.025em;color:var(--text-primary);overflow-wrap:anywhere}h1,.page-title{font-size:clamp(1.35rem,2.3vw,1.85rem)}h2{font-size:clamp(1.15rem,1.8vw,1.45rem)}h3{font-size:1.1rem}p{margin-block:.5em}small,.text-muted{color:var(--text-muted)}.text-gold{color:var(--color-gold)}.text-truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.numeric,.amount,.stat-value{font-variant-numeric:tabular-nums}

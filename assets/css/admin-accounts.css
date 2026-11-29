@@ -59,3 +59,7 @@ textarea.form-input {
  font-family: 'Inter', sans-serif;
  resize: vertical;
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Account inventory page responsive refinement */
+.account-grid,.accounts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem}.account-card{min-width:0;overflow-wrap:anywhere}.account-toolbar,.inventory-toolbar{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}.account-bulk-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.import-preview{max-width:100%;overflow:auto}

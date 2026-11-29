@@ -61,3 +61,7 @@
     color: var(--text-primary);
     white-space: nowrap;
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Order page responsive controls */
+.order-filters,.orders-toolbar{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}.order-filters label{display:grid;gap:.35rem}.order-status,.order-actions{white-space:nowrap}.order-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.order-detail-grid>*{min-width:0}

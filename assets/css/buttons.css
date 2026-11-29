@@ -88,3 +88,7 @@ html[data-theme="dark"] .btn--outline:hover {
 .btn-icon--outline {
     border: 1px solid var(--border-color);
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Buttons: focus, tap targets, compact mobile actions */
+.btn,button.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:9px;font-weight:600;line-height:1.2;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;touch-action:manipulation}.btn:active,button.btn:active{transform:translateY(1px)}.btn-icon,.icon-btn{width:var(--touch-target);height:var(--touch-target);min-width:var(--touch-target);padding:0;display:inline-grid;place-items:center;border-radius:9px}.btn-primary{background:var(--color-gold);border-color:var(--color-gold);color:#172033}.btn-primary:hover{background:var(--color-gold-dark);border-color:var(--color-gold-dark)}.btn-secondary,.btn-outline{border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary)}.btn-secondary:hover,.btn-outline:hover{background:var(--bg-hover)}.btn-danger{background:var(--color-danger);color:#fff}.btn-success{background:var(--color-success);color:#fff}.btn:disabled{opacity:.55;transform:none}.btn-group{display:flex;gap:.5rem;flex-wrap:wrap}
