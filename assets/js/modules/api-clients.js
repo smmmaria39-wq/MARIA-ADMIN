@@ -1,24 +1,4 @@
-import { api } from '../utils/api.js';
-import { showToast } from '../components/toast.js';
-import { escapeHTML } from '../utils/helpers.js';
-let users = [];
-export default async function initApiClients() {
-  const body = document.getElementById('api-client-body'); if (!body) return;
-  try {
-    const response = await api.getUsers(); users = Array.isArray(response?.data) ? response.data : [];
-    const keyed = users.filter((user) => Boolean(user.apiKey));
-    const total = document.getElementById('api-client-total'), keyCount = document.getElementById('api-client-keyed'), orderCount = document.getElementById('api-client-orders');
-    if (total) total.textContent = users.length;
-    if (keyCount) keyCount.textContent = keyed.length;
-    if (orderCount) orderCount.textContent = '—'; // API-order metrics need a backend activity endpoint.
-    const search = document.getElementById('api-client-search'), filter = document.getElementById('api-client-filter');
-    search?.addEventListener('input', render); filter?.addEventListener('change', render); render();
-  } catch (error) { body.innerHTML = `<tr><td colspan="5">${escapeHTML(error.message)}</td></tr>`; showToast(error.message, 'error'); }
-}
-function render() {
-  const body = document.getElementById('api-client-body'); if (!body) return;
-  const query = (document.getElementById('api-client-search')?.value || '').trim().toLowerCase();
-  const filter = document.getElementById('api-client-filter')?.value || 'all';
-  const rows = users.filter((user) => (!query || [user.id, user.username, user.email].join(' ').toLowerCase().includes(query)) && (filter === 'all' || (filter === 'keyed' ? Boolean(user.apiKey) : !user.apiKey)));
-  body.innerHTML = rows.length ? rows.map((user) => `<tr><td>${escapeHTML(user.id)}</td><td>${escapeHTML(user.username || '—')}</td><td>${escapeHTML(user.email || '—')}</td><td><span class="badge badge--${user.apiKey ? 'success' : 'warning'}">${user.apiKey ? 'Key present · masked' : 'No key'}</span></td><td>${escapeHTML(user.status || 'active')}</td></tr>`).join('') : '<tr><td colspan="5">No matching clients.</td></tr>';
-}
+import {api} from '../utils/api.js';import {showToast} from '../components/toast.js';
+let users=[];const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export default async function init(){const body=document.getElementById('api-client-body');try{const [ur,or]=await Promise.all([api.getUsers(),api.getOrders()]);users=Array.isArray(ur.data)?ur.data:[];const orders=Array.isArray(or.data)?or.data:[];const apiOrders=orders.filter(o=>String(o.source||o.orderSource||'').toLowerCase().includes('api'));document.getElementById('api-client-total').textContent=users.length;document.getElementById('api-client-keyed').textContent=users.filter(u=>!!u.apiKey).length;document.getElementById('api-client-orders').textContent=apiOrders.length;document.getElementById('api-client-search').addEventListener('input',render);document.getElementById('api-client-filter').addEventListener('change',render);render();}catch(e){body.innerHTML=`<tr><td colspan="5">${esc(e.message)}</td></tr>`;showToast(e.message,'error');}}
+function render(){const q=document.getElementById('api-client-search').value.toLowerCase(),f=document.getElementById('api-client-filter').value;const rows=users.filter(u=>(!q||[u.id,u.username,u.email].join(' ').toLowerCase().includes(q))&&(f==='all'||(f==='keyed'?!!u.apiKey:!u.apiKey)));const body=document.getElementById('api-client-body');body.innerHTML=rows.length?rows.map(u=>`<tr><td>${esc(u.id)}</td><td>${esc(u.username||'—')}</td><td>${esc(u.email||'—')}</td><td><span class="badge badge--${u.apiKey?'success':'warning'}">${u.apiKey?'Key present · masked':'No key'}</span></td><td>${esc(u.status||'active')}</td></tr>`).join(''):'<tr><td colspan="5">No matching API clients.</td></tr>';}

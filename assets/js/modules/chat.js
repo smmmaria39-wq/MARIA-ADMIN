@@ -1,7 +1,6 @@
 // admin/modules/chat.js
 
 import { api } from '../utils/api.js';
-import { escapeHTML, safeUrl } from '../utils/helpers.js';
 import { showToast } from '../components/toast.js';
 
 let activeChat = 'private';
@@ -36,19 +35,19 @@ export default async function initAdminChat() {
  });
  
  // Send Message
- sendBtnEl?.addEventListener('click', handleSend);
- messageInputEl?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+ sendBtnEl.addEventListener('click', handleSend);
+ messageInputEl.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') handleSend();
  });
  
  // Clear Media
- clearMediaBtnEl?.addEventListener('click', () => { if (mediaUrlInputEl) mediaUrlInputEl.value = ''; });
+ clearMediaBtnEl.addEventListener('click', () => {
+  mediaUrlInputEl.value = '';
+ });
  
  // Initial Load
  await loadUserList();
  startPolling();
- window.addEventListener('pagehide', stopPolling, { once: true });
- document.addEventListener('visibilitychange', () => { if (document.hidden) stopPolling(); else startPolling(); });
 }
 
 function switchTab(chatType) {
@@ -72,7 +71,7 @@ function switchTab(chatType) {
 }
 
 function startPolling() {
- if (pollInterval || document.hidden) return;
+ if (pollInterval) clearInterval(pollInterval);
  pollInterval = setInterval(() => {
   if (activeChat === 'private' && selectedUserId) {
    loadMessages();
@@ -80,17 +79,15 @@ function startPolling() {
   } else if (activeChat === 'public') {
    loadMessages();
   }
- }, 7000); // Poll while visible, reduce load
+ }, 5000); // Poll every 5 seconds
 }
-function stopPolling() { if (pollInterval) clearInterval(pollInterval); pollInterval = null; }
 
 // --- PRIVATE CHAT USER LIST ---
 async function loadUserList() {
  if (activeChat !== 'private') return;
  try {
   const res = await api.getPrivateChatUsers();
-  const users = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
-  if (!chatUserListEl) return;
+  const users = res.data || [];
   
   if (users.length === 0) {
    chatUserListEl.innerHTML = '<div class="chat-empty">No active conversations.</div>';
@@ -98,12 +95,11 @@ async function loadUserList() {
   }
   
   chatUserListEl.innerHTML = users.map(u => `
-            <button type="button" class="chat-user-item ${u.userId === selectedUserId ? 'active' : ''}" data-chat-user="${escapeHTML(u.userId)}" data-chat-name="${escapeHTML(u.username || 'User')}">
-                <strong>${escapeHTML(u.username || 'User')} ${Number(u.unreadCount) > 0 ? `<span class="unread-badge">${Number(u.unreadCount)}</span>` : ''}</strong>
-                <small>${escapeHTML(u.lastMessage ? String(u.lastMessage).substring(0, 30) + '…' : 'No messages')}</small>
-            </button>
+            <div class="chat-user-item ${u.userId === selectedUserId ? 'active' : ''}" onclick="window.selectAdminChatUser('${u.userId}', '${u.username}')">
+                <strong>${u.username} ${u.unreadCount > 0 ? `<span class="unread-badge">${u.unreadCount}</span>` : ''}</strong>
+                <small>${u.lastMessage ? u.lastMessage.substring(0, 30) + '...' : 'No messages'}</small>
+            </div>
         `).join('');
-  chatUserListEl.querySelectorAll('[data-chat-user]').forEach((item) => item.addEventListener('click', () => window.selectAdminChatUser(item.dataset.chatUser, item.dataset.chatName))); 
  } catch (error) {
   console.error('Failed to load user list:', error);
   chatUserListEl.innerHTML = '<div class="chat-empty text-danger">Failed to load users.</div>';
@@ -113,7 +109,7 @@ async function loadUserList() {
 window.selectAdminChatUser = (userId, username) => {
  selectedUserId = userId;
  messages = []; // Clear previous messages
- chatActiveHeaderEl.textContent = `💬 ${username}`;
+ chatActiveHeaderEl.innerHTML = `💬 ${username}`;
  chatComposerEl.style.display = 'block';
  
  // Update active class in list
@@ -201,18 +197,18 @@ function createMessageElement(msg) {
   text.textContent = msg.message || '';
   bubble.appendChild(text);
   
-  if (msg.media && safeUrl(msg.media.url) && ['image', 'video'].includes(msg.media.type)) {
+  if (msg.media && msg.media.url) {
    const mediaDiv = document.createElement('div');
    mediaDiv.className = 'message-media';
    
    if (msg.media.type === 'image') {
     const img = document.createElement('img');
-    img.src = safeUrl(msg.media.url); img.alt = 'Chat image'; img.loading = 'lazy';
+    img.src = msg.media.url;
     mediaDiv.appendChild(img);
    } else if (msg.media.type === 'video') {
     const video = document.createElement('video');
     video.controls = true;
-    video.src = safeUrl(msg.media.url); video.preload = 'metadata';
+    video.src = msg.media.url;
     mediaDiv.appendChild(video);
    }
    bubble.appendChild(mediaDiv);
@@ -245,10 +241,8 @@ function createMessageElement(msg) {
 
 // --- SENDING & MODERATION ---
 async function handleSend() {
- const message = messageInputEl?.value.trim() || '';
- if (!messageInputEl || !chatComposerEl) return;
- const mediaUrl = mediaUrlInputEl?.value.trim() || '';
- if (mediaUrl && !safeUrl(mediaUrl)) { showToast('Media URL must use HTTP or HTTPS.', 'warning'); return; }
+ const message = messageInputEl.value.trim();
+ const mediaUrl = mediaUrlInputEl.value.trim();
  
  if (!message && !mediaUrl) return;
  
@@ -260,7 +254,8 @@ async function handleSend() {
   };
  }
  
- if (sendBtnEl) { sendBtnEl.disabled = true; sendBtnEl.textContent = 'Sending…'; }
+ sendBtnEl.disabled = true;
+ sendBtnEl.textContent = 'Sending...';
  
  try {
   if (activeChat === 'private' && selectedUserId) {
@@ -273,9 +268,10 @@ async function handleSend() {
   mediaUrlInputEl.value = '';
   await loadMessages();
  } catch (error) {
-  showToast(error.message || 'Failed to send message.', 'error');
+  showToast('Failed to send message.', 'error');
  } finally {
-  if (sendBtnEl) { sendBtnEl.disabled = false; sendBtnEl.textContent = 'Send'; }
+  sendBtnEl.disabled = false;
+  sendBtnEl.textContent = 'Send';
  }
 }
 
@@ -288,7 +284,7 @@ async function handleDelete(messageId) {
    showToast('Message deleted.', 'success');
   }
  } catch (error) {
-  showToast(error.message || 'Failed to delete message.', 'error');
+  showToast('Failed to delete message.', 'error');
  }
 }
 

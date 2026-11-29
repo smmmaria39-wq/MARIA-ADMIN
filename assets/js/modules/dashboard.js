@@ -8,7 +8,7 @@
 // ===============================================
 
 import { api } from '../utils/api.js';
-import { $, $$, escapeHTML } from '../utils/helpers.js';
+import { $, $$ } from '../utils/helpers.js';
 import { formatCurrency, formatDate } from '../utils/formatter.js';
 
 let userMap = {};
@@ -82,7 +82,7 @@ export default async function initDashboard() {
       // Count ALL settled deposits ('completed' AND legacy 'approved'), case-insensitive
       const totalRevenue = payments
         .filter(p => isSuccessfulStatus(p.status))
-        .reduce((sum, p) => sum + (Number.isFinite(Number(p.amount)) ? Number(p.amount) : 0), 0);
+        .reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
 
       statCards[0].querySelector('.stat-card__value').textContent = formatCurrency(totalRevenue);
       statCards[1].querySelector('.stat-card__value').textContent = (stats.totalUsers || 0).toLocaleString();
@@ -183,14 +183,14 @@ function renderRecentActivity(payments, stats) {
         ts: p.createdAt,
         icon: 'success',
         symbol: '$',
-        html: `<p><strong>${escapeHTML(name)}</strong> completed a deposit of <strong>${escapeHTML(amount)}</strong> via ${escapeHTML(method)}.</p>`
+        html: `<p><strong>${name}</strong> completed a deposit of <strong>${amount}</strong> via ${method}.</p>`
       });
     } else if (normalizeStatus(p.status) === 'pending') {
       events.push({
         ts: p.createdAt,
         icon: 'warning',
         symbol: '!',
-        html: `<p><strong>${escapeHTML(name)}</strong> requested a deposit of <strong>${escapeHTML(amount)}</strong> via ${escapeHTML(method)} (pending).</p>`
+        html: `<p><strong>${name}</strong> requested a deposit of <strong>${amount}</strong> via ${method} (pending).</p>`
       });
     }
   });
@@ -203,7 +203,7 @@ function renderRecentActivity(payments, stats) {
       ts: order.createdAt,
       icon: 'info',
       symbol: 'O',
-      html: `<p>New order <strong>#${escapeHTML(String(order.id || '').substring(0, 8))}</strong> by <strong>${escapeHTML(name)}</strong> &mdash; ${escapeHTML(service)} (${escapeHTML(formatCurrency(order.charge || 0))}).</p>`
+      html: `<p>New order <strong>#${String(order.id || '').substring(0, 8)}</strong> by <strong>${name}</strong> &mdash; ${service} (${formatCurrency(order.charge || 0)}).</p>`
     });
   });
 
@@ -214,7 +214,7 @@ function renderRecentActivity(payments, stats) {
       ts: user.createdAt,
       icon: 'info',
       symbol: 'U',
-      html: `<p>New user registered: <strong>${escapeHTML(name)}</strong>.</p>`
+      html: `<p>New user registered: <strong>${name}</strong>.</p>`
     });
   });
 
@@ -237,7 +237,7 @@ function renderRecentActivity(payments, stats) {
 
   list.innerHTML = latest.map(ev => `
     <li class="notification-item">
-      <div class="notification__icon notification__icon--${escapeHTML(ev.icon)}">${escapeHTML(ev.symbol)}</div>
+      <div class="notification__icon notification__icon--${ev.icon}">${ev.symbol}</div>
       <div class="notification__content">
         ${ev.html}
         <span class="notification__time">${timeAgo(ev.ts)}</span>
@@ -266,11 +266,11 @@ function renderLatestOrders(stats) {
     const badge = getOrderBadgeClass(order.status);
     return `
       <tr>
-        <td>#${escapeHTML(String(order.id || '').substring(0, 8))}</td>
-        <td>${escapeHTML(userName)}</td>
-        <td>${escapeHTML(serviceName)}</td>
+        <td>#${String(order.id || '').substring(0, 8)}</td>
+        <td>${userName}</td>
+        <td>${serviceName}</td>
         <td>${formatCurrency(order.charge || 0)}</td>
-        <td><span class="badge badge--${badge}">${escapeHTML(normalizeStatus(order.status) || 'unknown')}</span></td>
+        <td><span class="badge badge--${badge}">${normalizeStatus(order.status) || 'unknown'}</span></td>
         <td>${formatDate(order.createdAt)}</td>
       </tr>
     `;

@@ -1,36 +1,52 @@
+// ===============================================
+// Admin Auth Module
+// ===============================================
+
 import { api } from '../utils/api.js';
 import { showToast } from '../components/toast.js';
-import { ADMIN_ROLES, TOKEN_KEY } from '../utils/constants.js';
 
-export async function handleLogin(event) {
-  event?.preventDefault?.();
-  const identifierEl = document.getElementById('email') || document.getElementById('identifier');
-  const passwordEl = document.getElementById('password');
-  const form = event?.currentTarget || identifierEl?.form;
-  const identifier = identifierEl?.value?.trim();
-  const password = passwordEl?.value;
-  if (!identifier || !password) { showToast('Enter your username/email and password.', 'warning'); return false; }
-  const button = form?.querySelector('[type="submit"]');
-  if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
-  try {
-    const response = await api.login(identifier, password);
-    const payload = response?.data || response;
-    const token = payload?.token;
-    const user = payload?.user;
-    if (!token || !user) throw new Error('The login response was incomplete. Contact support.');
-    if (!ADMIN_ROLES.includes(String(user.role || '').toLowerCase())) { showToast('Access denied. This account is not an administrator.', 'error'); return false; }
-    localStorage.setItem(TOKEN_KEY, token);
-    showToast('Login successful.', 'success', 1600);
-    location.replace('dashboard.html');
-    return true;
-  } catch (error) {
-    console.warn('Admin login failed:', error);
-    showToast(error.message || 'Unable to sign in.', 'error');
-    return false;
-  } finally { if (button) { button.disabled = false; button.removeAttribute('aria-busy'); } }
+export async function handleLogin(e) {
+ e.preventDefault();
+ const email = document.getElementById('email').value;
+ const password = document.getElementById('password').value;
+ 
+ try {
+  showToast('Logging in...', 'info');
+  const response = await api.login(email, password);
+  
+  // Safely extract token and user (handles both response.token and response.data.token)
+  const token = response.data?.token || response.token;
+  const user = response.data?.user || response.user;
+  
+  // Verify the user is an admin
+  if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) {
+   showToast('Access Denied: You are not an admin.', 'error');
+   return;
+  }
+  
+  // Save token to localStorage
+  localStorage.setItem('smmmaria_token', token);
+  
+  showToast('Login successful! Redirecting...', 'success');
+  
+  // Redirect to admin dashboard
+  setTimeout(() => {
+   window.location.href = 'dashboard.html';
+  }, 1000);
+    } catch (error) {
+     console.error('Login Error:', error);
+     
+     // THIS LINE WILL MAKE THE ERROR POP UP ON YOUR SCREEN
+     alert('BACKEND ERROR: ' + error.message);
+     
+     showToast(error.message || 'Invalid credentials', 'error');
+    }
 }
-export function handleLogout(event) {
-  event?.preventDefault?.();
-  try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
-  location.replace('login.html');
+
+export function handleLogout() {
+ localStorage.removeItem('smmmaria_token');
+ showToast('Logged out successfully', 'info');
+ setTimeout(() => {
+  window.location.href = 'login.html';
+ }, 500);
 }

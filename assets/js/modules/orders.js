@@ -3,7 +3,7 @@
 // ===============================================
 
 import { api } from '../utils/api.js';
-import { $, escapeHTML, safeUrl } from '../utils/helpers.js';
+import { $ } from '../utils/helpers.js';
 import { formatCurrency, formatDate } from '../utils/formatter.js';
 
 let allOrders = [];
@@ -122,7 +122,7 @@ function renderTable() {
   html += `
       <div class="card" style="margin-top: 20px; box-shadow: none; border: 1px solid var(--border-color);">
         <div class="card__header" style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); border-bottom: 1px solid var(--border-color);">
-          <h3 class="card__title" style="margin: 0;">${escapeHTML(userName)}</h3>
+          <h3 class="card__title" style="margin: 0;">${userName}</h3>
           <span class="badge badge--info">${userOrders.length} Orders</span>
         </div>
         <div class="table-responsive">
@@ -168,18 +168,18 @@ function renderTable() {
    
    html += `
         <tr>
-          <td>#${escapeHTML(String(order.id || '').substring(0, 8) || 'N/A')}</td>
-          <td title="${escapeHTML(serviceName)}">${escapeHTML(shortServiceName)}</td>
-          <td><span style="font-weight: 600; color: var(--color-gold);">${escapeHTML(supplierServiceId)}</span></td>
-          <td>${safeUrl(order.link) ? `<a href="${safeUrl(order.link)}" target="_blank" rel="noopener noreferrer" class="text-link">View Link</a>` : '—'}</td>
-          <td>${Number(order.quantity || 0).toLocaleString()}</td>
+          <td>#${order.id?.substring(0, 8) || 'N/A'}</td>
+          <td title="${serviceName}">${shortServiceName}</td>
+          <td><span style="font-weight: 600; color: var(--color-gold);">${supplierServiceId}</span></td>
+          <td><a href="${order.link}" target="_blank" class="text-link">View Link</a></td>
+          <td>${order.quantity?.toLocaleString() || 0}</td>
           <td>${formatCurrency(order.charge)}</td>
           <td>
             <div class="progress-bar">
               <div class="progress-bar__fill" style="width: ${progress.toFixed(0)}%;"></div>
             </div>
           </td>
-          <td><span class="badge badge--${escapeHTML(String(order.status || 'unknown').replace(/[^a-z0-9_-]/gi, ''))}">${escapeHTML(order.status || 'unknown')}</span></td>
+          <td><span class="badge badge--${order.status}">${order.status}</span></td>
           <td>${formatDate(order.createdAt)}</td>
           <td><button class="btn btn--outline btn--sm">View</button></td>
         </tr>

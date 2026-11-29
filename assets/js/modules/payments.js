@@ -9,7 +9,7 @@
 // ===============================================
 
 import { api } from '../utils/api.js';
-import { $, escapeHTML } from '../utils/helpers.js';
+import { $ } from '../utils/helpers.js';
 import { formatCurrency, formatDate } from '../utils/formatter.js';
 import { showToast } from '../components/toast.js';
 
@@ -206,14 +206,14 @@ function renderTable() {
     // FIX: Count all settled deposits ('approved' AND 'completed'), case-insensitive
     const totalDeposits = userPayments
       .filter(p => isSuccessfulStatus(p.status))
-      .reduce((sum, p) => sum + (Number.isFinite(Number(p.amount)) ? Number(p.amount) : 0), 0);
+      .reduce((sum, p) => sum + parseFloat(p.amount), 0);
 
     const totalDepositsUgx = (totalDeposits * ugxRate).toLocaleString(undefined, { maximumFractionDigits: 0 });
 
     html += `
       <div class="card" style="margin-top: 20px; box-shadow: none; border: 1px solid var(--border-color);">
         <div class="card__header" style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); border-bottom: 1px solid var(--border-color);">
-          <h3 class="card__title" style="margin: 0;">${escapeHTML(userName)}</h3>
+          <h3 class="card__title" style="margin: 0;">${userName}</h3>
           <div style="text-align: right;">
             <span class="badge badge--success">Total Deposited: ${formatCurrency(totalDeposits)}</span>
             <span class="charge-ugx" style="display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">UGX ${totalDepositsUgx}</span>
@@ -244,8 +244,8 @@ function renderTable() {
       let actionsHtml;
       if (normalizeStatus(payment.status) === 'pending') {
         actionsHtml = `
-              <button class="btn btn--primary btn--sm" onclick="approvePayment('${escapeHTML(payment.id)}')">Approve</button>
-              <button class="btn btn--danger btn--sm" onclick="rejectPayment('${escapeHTML(payment.id)}')">Reject</button>
+              <button class="btn btn--primary btn--sm" onclick="approvePayment('${payment.id}')">Approve</button>
+              <button class="btn btn--danger btn--sm" onclick="rejectPayment('${payment.id}')">Reject</button>
             `;
       } else if (normalizeStatus(payment.status) === 'processing') {
         actionsHtml = '<span class="text-muted">Processing...</span>';
@@ -255,13 +255,13 @@ function renderTable() {
 
       html += `
         <tr>
-          <td>${escapeHTML(String(payment.id || '').substring(0, 8))}</td>
+          <td>${payment.id.substring(0, 8)}</td>
           <td>
             ${formatCurrency(payment.amount)}
             <span class="charge-ugx" style="display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px;">UGX ${ugxAmount}</span>
           </td>
-          <td>${escapeHTML(payment.method || '—')}</td>
-          <td><span class="badge badge--${statusBadge}">${escapeHTML(statusText)}</span></td>
+          <td>${payment.method}</td>
+          <td><span class="badge badge--${statusBadge}">${statusText}</span></td>
           <td>${formatDate(payment.createdAt)}</td>
           <td>
             ${actionsHtml}
@@ -284,7 +284,6 @@ function renderTable() {
 // --- Actions ---
 
 window.approvePayment = async (paymentId) => {
-  if (!confirm('Approve this payment and credit the user wallet?')) return;
   try {
     await api.approvePayment(paymentId);
     showToast('Payment approved & wallet credited!', 'success');
@@ -295,7 +294,6 @@ window.approvePayment = async (paymentId) => {
 };
 
 window.rejectPayment = async (paymentId) => {
-  if (!confirm('Reject this payment?')) return;
   try {
     await api.rejectPayment(paymentId);
     showToast('Payment rejected.', 'info');

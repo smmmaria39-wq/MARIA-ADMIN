@@ -1,15 +1,3 @@
-import { showToast } from '../components/toast.js';
-
-// Backend currently exposes no API request-log endpoint. This page must not infer request
-// logs from orders; doing so would present misleading monitoring data to administrators.
-export default async function initApiActivity() {
-  const body = document.getElementById('api-activity-body');
-  if (!body) return;
-  ['api-activity-total', 'api-activity-completed', 'api-activity-failed'].forEach((id) => { const node = document.getElementById(id); if (node) node.textContent = '—'; });
-  body.replaceChildren();
-  const row = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = 6;
-  cell.className = 'text-center text-muted';
-  cell.textContent = 'API request logging is not available in the current backend. These metrics will appear after an API activity-log endpoint is implemented.';
-  row.append(cell); body.append(row);
-  showToast('API activity logs are not yet supported by the backend.', 'warning', 5000);
-}
+import{api}from'../utils/api.js';import{formatCurrency,formatDate}from'../utils/formatter.js';import{showToast}from'../components/toast.js';let rows=[];const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const st=o=>String(o.status||'unknown').toLowerCase();
+export default async function init(){const body=document.getElementById('api-activity-body');try{const r=await api.getOrders();rows=(Array.isArray(r.data)?r.data:[]).filter(o=>String(o.source||o.orderSource||'').toLowerCase().includes('api'));document.getElementById('api-activity-total').textContent=rows.length;document.getElementById('api-activity-completed').textContent=rows.filter(o=>['completed','complete'].includes(st(o))).length;document.getElementById('api-activity-failed').textContent=rows.filter(o=>['failed','error'].includes(st(o))).length;document.getElementById('api-activity-search').addEventListener('input',render);document.getElementById('api-activity-status').addEventListener('change',render);render();}catch(e){body.innerHTML=`<tr><td colspan="6">${esc(e.message)}</td></tr>`;showToast(e.message,'error');}}
+function render(){const q=document.getElementById('api-activity-search').value.toLowerCase(),f=document.getElementById('api-activity-status').value;const filtered=rows.filter(o=>(f==='all'||st(o)===f)&&(!q||[o.id,o.orderId,o.userId,o.serviceName,o.service].join(' ').toLowerCase().includes(q)));document.getElementById('api-activity-body').innerHTML=filtered.length?filtered.map(o=>`<tr><td>${esc(o.id||o.orderId)}</td><td>${esc(o.userId)}</td><td>${esc(o.serviceName||o.serviceId||o.service)}</td><td>${formatCurrency(Number(o.charge??o.amount)||0)}</td><td>${esc(st(o))}</td><td>${o.createdAt?formatDate(o.createdAt):'—'}</td></tr>`).join(''):'<tr><td colspan="6">No API-origin orders found.</td></tr>';}

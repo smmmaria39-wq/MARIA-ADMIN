@@ -1,5 +1,5 @@
 import { api } from '../utils/api.js';
-import { $, escapeHTML } from '../utils/helpers.js';
+import { $ } from '../utils/helpers.js';
 import { formatCurrency } from '../utils/formatter.js';
 import { showToast } from '../components/toast.js';
 
@@ -231,11 +231,11 @@ function renderServices(isFresh = false) {
   
   return `
    <tr>
-    <td>${escapeHTML(service.id ? service.id.substring(0, 8) : 'N/A')}</td>
-    <td>${escapeHTML(service.name || 'Unknown')}</td>
-    <td><span style="font-weight: 600; color: var(--color-gold);">${escapeHTML(service.supplierServiceId || 'N/A')}</span></td>
-    <td>${escapeHTML(service.category || 'Uncategorized')}</td>
-    <td>${escapeHTML(service.supplierId ? service.supplierId.substring(0, 8) + '...' : 'N/A')}</td>
+    <td>${service.id ? service.id.substring(0, 8) : 'N/A'}</td>
+    <td>${service.name || 'Unknown'}</td>
+    <td><span style="font-weight: 600; color: var(--color-gold);">${service.supplierServiceId || 'N/A'}</span></td>
+    <td>${service.category || 'Uncategorized'}</td>
+    <td>${service.supplierId ? service.supplierId.substring(0, 8) + '...' : 'N/A'}</td>
     <td>
      ${formatCurrency(service.costPrice || 0)}
      <span class="charge-ugx">UGX ${costUgx}</span>
@@ -243,13 +243,13 @@ function renderServices(isFresh = false) {
     <td>
      <div class="price-editor">
       <button class="btn-icon-sm" onclick="adjustPrice('${service.id}', -0.10)">-</button>
-      <input type="number" step="0.10" min="0" value="${Number(service.sellingPrice) || 0}" id="price-${escapeHTML(service.id)}" oninput="updateUgx('${service.id}', this.value)" onchange="queuePriceChange('${service.id}', this.value)" class="price-input-sm">
+      <input type="number" step="0.10" value="${service.sellingPrice}" id="price-${service.id}" oninput="updateUgx('${service.id}', this.value)" onchange="queuePriceChange('${service.id}', this.value)" class="price-input-sm">
       <button class="btn-icon-sm" onclick="adjustPrice('${service.id}', 0.10)">+</button>
      </div>
-     <span class="charge-ugx" id="ugx-${escapeHTML(service.id)}">UGX ${sellingUgx}</span>
+     <span class="charge-ugx" id="ugx-${service.id}">UGX ${sellingUgx}</span>
     </td>
-    <td>${Number(service.min || 0).toLocaleString()} / ${Number(service.max || 0).toLocaleString()}</td>
-    <td><span class="badge badge--${service.status === 'active' ? 'success' : 'danger'}">${escapeHTML(service.status || 'unknown')}</span></td>
+    <td>${service.min || 0} / ${service.max?.toLocaleString() || 0}</td>
+    <td><span class="badge badge--${service.status === 'active' ? 'success' : 'danger'}">${service.status || 'unknown'}</span></td>
     <td>
      <button class="btn btn--outline btn--sm" onclick="toggleStatus('${service.id}', '${service.status}')">Toggle Status</button>
     </td>
