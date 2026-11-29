@@ -1,11 +1,19 @@
+
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-  
+
+    <!-- Preserve desktop layout on mobile devices -->
+    <meta name="viewport" content="width=1024">
+
+    <meta name="theme-color" content="#111827">
+
     <title>Orders | SMMMARIA Admin</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="assets/css/reset.css">
     <link rel="stylesheet" href="assets/css/variables.css">
     <link rel="stylesheet" href="assets/css/typography.css">
@@ -23,77 +31,986 @@
     <link rel="stylesheet" href="assets/css/responsive.css">
     <link rel="stylesheet" href="assets/css/theme-light.css">
     <link rel="stylesheet" href="assets/css/theme-dark.css">
+
+    <style>
+        /* Keep the desktop admin layout */
+        html,
+        body {
+            min-width: 1024px;
+            width: 100%;
+        }
+
+        .app-container {
+            min-width: 1024px;
+        }
+
+        /* Sidebar icons */
+        .sidebar__link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar__link svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .sidebar__link .link-text {
+            flex: 1;
+        }
+
+        /* Button icons */
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: middle;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* Toolbar */
+        .orders-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .orders-filters {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #orders-search {
+            min-width: 260px;
+        }
+
+        #orders-status-filter {
+            min-width: 160px;
+        }
+
+        #orders-user-filter {
+            min-width: 180px;
+        }
+
+        .orders-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Orders table */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        #orders-table {
+            min-width: 1200px;
+            width: 100%;
+        }
+
+        #orders-table th,
+        #orders-table td {
+            white-space: nowrap;
+        }
+
+        /* User orders view */
+        #user-orders-view {
+            display: none;
+        }
+
+        #user-orders-view.active {
+            display: block;
+        }
+
+        .user-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .user-info-item {
+            padding: 16px;
+            border: 1px solid var(--border-color, #334155);
+            border-radius: 10px;
+            background: var(--card-bg, #1e293b);
+            overflow-wrap: anywhere;
+        }
+
+        .user-info-label {
+            display: block;
+            margin-bottom: 8px;
+            opacity: 0.7;
+            font-size: 12px;
+        }
+
+        .user-info-value {
+            display: block;
+            font-weight: 600;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .user-orders-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .user-orders-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Modal */
+        #order-details-modal {
+            display: none;
+        }
+
+        #order-details-modal.active {
+            display: flex;
+        }
+
+        .order-details-content {
+            width: 100%;
+            max-width: 750px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .order-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .order-detail-item {
+            padding: 12px;
+            border: 1px solid var(--border-color, #334155);
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .order-detail-label {
+            display: block;
+            opacity: 0.7;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .order-detail-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1024px) {
+            html,
+            body,
+            .app-container {
+                min-width: 1024px;
+            }
+        }
+    </style>
 </head>
+
 <body data-page="orders">
-    <div class="app-container">
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar__header"><a href="dashboard.html" class="sidebar__logo">SMM<span class="text-gold">MARIA</span></a><button class="sidebar__collapse-btn" id="collapse-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button></div>
-            <nav class="sidebar__nav"><ul class="sidebar__menu">
-                <li class="sidebar__item"><a href="dashboard.html" class="sidebar__link"><span class="link-text">Dashboard</span></a></li>
-                <li class="sidebar__item"><a href="users.html" class="sidebar__link"><span class="link-text">Users</span></a></li>
-                <li class="sidebar__item"><a href="api-clients.html" class="sidebar__link"><span class="link-text">API Clients</span></a></li>
-                <li class="sidebar__item"><a href="api-activity.html" class="sidebar__link"><span class="link-text">API Activity</span></a></li>
-                <li class="sidebar__item active"><a href="orders.html" class="sidebar__link"><span class="link-text">Orders</span><span class="badge badge--notification">5</span></a></li>
-                <li class="sidebar__item"><a href="services.html" class="sidebar__link"><span class="link-text">Services</span></a></li>
-                <li class="sidebar__item"><a href="categories.html" class="sidebar__link"><span class="link-text">Categories</span></a></li>
-                <li class="sidebar__item"><a href="suppliers.html" class="sidebar__link"><span class="link-text">Suppliers</span></a></li>
-                <li class="sidebar__item"><a href="wallets.html" class="sidebar__link"><span class="link-text">Wallets</span></a></li>
-                <li class="sidebar__item"><a href="payments.html" class="sidebar__link"><span class="link-text">Payments</span><span class="badge badge--notification">2</span></a></li>
-                <li class="sidebar__item"><a href="tickets.html" class="sidebar__link"><span class="link-text">Tickets</span></a></li>
-                <li class="sidebar__item"><a href="affiliates.html" class="sidebar__link"><span class="link-text">Affiliates</span></a></li>
-                <li class="sidebar__item"><a href="announcements.html" class="sidebar__link"><span class="link-text">Announcements</span></a></li>
-                <li class="sidebar__item"><a href="reports.html" class="sidebar__link"><span class="link-text">Reports</span></a></li>
-                <li class="sidebar__item"><a href="settings.html" class="sidebar__link"><span class="link-text">Settings</span></a></li>
-                <li class="sidebar__item"><a href="profile.html" class="sidebar__link"><span class="link-text">Profile</span></a></li>
-            </ul></nav>
-            <div class="sidebar__footer"><a href="login.html" class="sidebar__link sidebar__link--logout"><span class="link-text">Logout</span></a></div>
-        </aside>
 
-        <div class="main-wrapper">
-            <header class="navbar">
-                <div class="navbar__left">
-                    <button class="navbar__toggle" id="mobile-menu-toggle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
-                    <div class="navbar__search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><input type="text" placeholder="Search..." class="navbar__search-input"></div>
-                </div>
-                <div class="navbar__right">
-                    <div class="system-status"><span class="status-dot status-dot--success"></span><span class="status-text">System Operational</span></div>
-                    <button class="navbar__icon-btn" id="theme-toggle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
-                    <div class="navbar__profile"><div class="avatar">AD</div><div class="profile__info"><span class="profile__name">Admin User</span><span class="profile__role">Super Admin</span></div></div>
-                </div>
-            </header>
+<div class="app-container">
 
-            <main class="content-area">
-                <div class="breadcrumb"><a href="dashboard.html">Admin</a> / <span>Orders</span></div>
-                <div class="page-header">
-                    <h1 class="page-title">All Orders</h1>
-                    <div class="page-actions">
-                        <button class="btn btn--outline">Export CSV</button>
-                        <button class="btn btn--outline">Export PDF</button>
-                    </div>
-                </div>
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
 
-                <!-- Main Toolbar Card -->
-                <div class="card table-card">
-                    <div class="table-toolbar">
-                        <div class="table-filters">
-                            <input type="text" class="form-input form-input--sm" placeholder="Search Order ID/Service/User...">
-                            <select class="form-input form-select form-input--sm">
-                                <option>All Statuses</option>
-                                <option>Completed</option>
-                                <option>Pending</option>
-                                <option>Processing</option>
-                                <option>Partial</option>
-                                <option>Canceled</option>
-                            </select>
-                        </div>
-                    </div>
-                    <!-- JS will inject user-specific tables directly inside here -->
-                </div>
-            </main>
-            <footer class="footer"><p class="footer__text">© 2023 SMMMARIA Admin Panel. All rights reserved.</p></footer>
+        <div class="sidebar__header">
+
+            <a href="dashboard.html" class="sidebar__logo">
+                SMM<span class="text-gold">MARIA</span>
+            </a>
+
+            <button
+                type="button"
+                class="sidebar__collapse-btn"
+                id="collapse-btn"
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar">
+
+                <svg viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+
         </div>
-        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <nav class="sidebar__nav" aria-label="Main navigation">
+
+            <ul class="sidebar__menu">
+
+                <li class="sidebar__item">
+                    <a href="dashboard.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span class="link-text">Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="users.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="8" r="3"></circle>
+                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
+                            <path d="M16 5.5a3 3 0 0 1 0 5.5"></path>
+                            <path d="M18 14c2 1 3 3 3 6"></path>
+                        </svg>
+                        <span class="link-text">Users</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="orders.html" class="sidebar__link active" aria-current="page">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 3v12"></path>
+                            <path d="m8 11 4 4 4-4"></path>
+                            <rect x="4" y="15" width="16" height="6" rx="1"></rect>
+                        </svg>
+                        <span class="link-text">Orders</span>
+                        <span class="badge badge--notification">5</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="services.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="m16 16 5 5"></path>
+                        </svg>
+                        <span class="link-text">Services</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="categories.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 5h14"></path>
+                            <path d="M5 12h14"></path>
+                            <path d="M5 19h14"></path>
+                        </svg>
+                        <span class="link-text">Categories</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="admin-accounts.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                            <circle cx="9" cy="10" r="2"></circle>
+                            <path d="M6 16c0-2 1.3-3 3-3s3 1 3 3"></path>
+                            <path d="M15 9h3"></path>
+                            <path d="M15 13h3"></path>
+                        </svg>
+                        <span class="link-text">Account Inventory</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="suppliers.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="2" y="7" width="13" height="11"></rect>
+                            <path d="M15 10h4l3 4v4h-7"></path>
+                            <circle cx="6.5" cy="19" r="2"></circle>
+                            <circle cx="18.5" cy="19" r="2"></circle>
+                        </svg>
+                        <span class="link-text">Suppliers</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="wallets.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="15" rx="2"></rect>
+                            <path d="M3 9h18"></path>
+                            <path d="M7 15h4"></path>
+                        </svg>
+                        <span class="link-text">Wallets</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="payments.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <path d="M3 10h18"></path>
+                            <path d="M7 15h4"></path>
+                        </svg>
+                        <span class="link-text">Payments</span>
+                        <span class="badge badge--notification">2</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="tickets.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4h16v13H9l-5 4V4z"></path>
+                        </svg>
+                        <span class="link-text">Tickets</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="support.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="8" r="3"></circle>
+                            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path>
+                            <path d="M17 7h4"></path>
+                            <path d="M17 11h4"></path>
+                            <path d="M17 15h4"></path>
+                        </svg>
+                        <span class="link-text">Live Chat</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="affiliates.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M8 12h8"></path>
+                            <path d="M12 8v8"></path>
+                        </svg>
+                        <span class="link-text">Affiliates</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="announcements.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="m3 11 18-7-5 17-4-7-5-3z"></path>
+                            <path d="m12 14 4 4"></path>
+                        </svg>
+                        <span class="link-text">Announcements</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="reports.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 20V10"></path>
+                            <path d="M10 20V4"></path>
+                            <path d="M16 20v-7"></path>
+                            <path d="M22 20v-12"></path>
+                        </svg>
+                        <span class="link-text">Reports</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="settings.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.3h-2.4v-.3a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1-1.7-1.7.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H6.1V9.4h.3a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1 1.7-1.7.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5v-.3h2.4v.3a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1h.3v2.4h-.3a1.7 1.7 0 0 0-1.5 1z"></path>
+                        </svg>
+                        <span class="link-text">Settings</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="profile.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="3"></circle>
+                            <path d="M5 20c0-4 3-6 7-6s7 2 7 6"></path>
+                        </svg>
+                        <span class="link-text">Profile</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="child-panels.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+                            <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+                            <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+                            <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+                        </svg>
+                        <span class="link-text">Child Panels</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="create-child-panel.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 8v8"></path>
+                            <path d="M8 12h8"></path>
+                        </svg>
+                        <span class="link-text">Create Child Panels</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="child-panel-wallet.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="15" rx="2"></rect>
+                            <path d="M3 9h18"></path>
+                            <path d="M7 15h4"></path>
+                        </svg>
+                        <span class="link-text">Child Panels Wallet</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="child-panel-details.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 3h10l4 4v14H5z"></path>
+                            <path d="M15 3v5h4"></path>
+                            <path d="M8 12h8"></path>
+                            <path d="M8 16h8"></path>
+                        </svg>
+                        <span class="link-text">Child Panels Details</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="api-clients.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <path d="m8 10-2 2 2 2"></path>
+                            <path d="m16 10 2 2-2 2"></path>
+                            <path d="m14 9-4 6"></path>
+                        </svg>
+                        <span class="link-text">API Clients</span>
+                    </a>
+                </li>
+
+                <li class="sidebar__item">
+                    <a href="api-activity.html" class="sidebar__link">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 12h4l3-8 4 16 3-8h4"></path>
+                        </svg>
+                        <span class="link-text">API Activity</span>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+        <div class="sidebar__footer">
+            <a href="login.html" class="sidebar__link sidebar__link--logout">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 17l5-5-5-5"></path>
+                    <path d="M15 12H3"></path>
+                    <path d="M12 3h8v18h-8"></path>
+                </svg>
+                <span class="link-text">Logout</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- ================= MAIN WRAPPER ================= -->
+    <div class="main-wrapper">
+
+        <!-- ================= NAVBAR ================= -->
+        <header class="navbar">
+
+            <div class="navbar__left">
+
+                <button
+                    type="button"
+                    class="navbar__toggle"
+                    id="mobile-menu-toggle"
+                    aria-label="Open navigation"
+                    title="Open navigation">
+
+                    <svg viewBox="0 0 24 24">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <div class="navbar__search">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+
+                    <input
+                        type="search"
+                        placeholder="Search users, orders, IDs..."
+                        class="navbar__search-input"
+                        aria-label="Global search">
+                </div>
+
+            </div>
+
+            <div class="navbar__right">
+
+                <div class="system-status">
+                    <span class="status-dot status-dot--success"></span>
+                    <span class="status-text">System Operational</span>
+                </div>
+
+                <a
+                    href="payments.html"
+                    class="navbar__icon-btn"
+                    aria-label="Payments"
+                    title="Payments">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                </a>
+
+                <a
+                    href="support.html"
+                    class="navbar__icon-btn"
+                    aria-label="Support"
+                    title="Support">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 4h16v13H9l-5 4V4z"></path>
+                    </svg>
+                </a>
+
+                <button
+                    type="button"
+                    class="navbar__icon-btn"
+                    id="theme-toggle"
+                    aria-label="Toggle theme"
+                    title="Toggle light/dark theme">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <a href="profile.html" class="navbar__profile">
+
+                    <div class="avatar">AD</div>
+
+                    <div class="profile__info">
+                        <span class="profile__name">Admin User</span>
+                        <span class="profile__role">Super Admin</span>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- ================= PAGE CONTENT ================= -->
+        <main class="content-area">
+
+            <div class="breadcrumb">
+                <a href="dashboard.html">Admin</a>
+                /
+                <span>Orders</span>
+            </div>
+
+            <div class="page-header">
+
+                <h1 class="page-title">Order Management</h1>
+
+                <div class="page-actions">
+
+                    <button
+                        type="button"
+                        class="btn btn--outline"
+                        id="export-orders-csv"
+                        title="Export all orders to CSV">
+
+                        Export CSV
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn--outline"
+                        id="export-orders-json"
+                        title="Export all orders">
+
+                        Export Data
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ================= ALL ORDERS VIEW ================= -->
+            <section id="all-orders-view">
+
+                <div class="card table-card">
+
+                    <div class="orders-toolbar">
+
+                        <div class="orders-filters">
+
+                            <input
+                                type="search"
+                                id="orders-search"
+                                class="form-input form-input--sm"
+                                placeholder="Search Order ID / Service / User..."
+                                aria-label="Search orders">
+
+                            <select
+                                id="orders-status-filter"
+                                class="form-input form-select form-input--sm"
+                                aria-label="Filter orders by status">
+
+                                <option value="all">All Statuses</option>
+                                <option value="completed">Completed</option>
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="partial">Partial</option>
+                                <option value="canceled">Canceled</option>
+                                <option value="failed">Failed</option>
+
+                            </select>
+
+                            <input
+                                type="search"
+                                id="orders-user-filter"
+                                class="form-input form-input--sm"
+                                placeholder="Filter by username..."
+                                aria-label="Filter orders by username">
+
+                        </div>
+
+                        <div class="orders-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn--outline btn--sm"
+                                id="clear-orders-filters">
+
+                                Clear Filters
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table datatable" id="orders-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Service</th>
+                                    <th>Link</th>
+                                    <th>Quantity</th>
+                                    <th>Charge</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="orders-table-body">
+
+                                <tr>
+                                    <td colspan="9" class="text-center">
+                                        Loading orders...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="pagination" id="orders-pagination">
+
+                        <button
+                            type="button"
+                            class="btn btn--outline btn--sm"
+                            id="orders-prev"
+                            disabled>
+                            Prev
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn--primary btn--sm"
+                            id="orders-page-current">
+                            1
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn--outline btn--sm"
+                            id="orders-next">
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================= SINGLE USER ORDERS VIEW ================= -->
+            <section id="user-orders-view">
+
+                <div class="page-header">
+
+                    <div>
+                        <h1 class="page-title" id="selected-user-title">
+                            User Orders
+                        </h1>
+
+                        <p id="selected-user-subtitle">
+                            Account information and order history
+                        </p>
+                    </div>
+
+                    <div class="page-actions user-orders-actions">
+
+                        <button
+                            type="button"
+                            class="btn btn--outline"
+                            id="back-to-all-orders">
+
+                            ← Back to All Orders
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn--primary"
+                            id="download-user-data">
+
+                            Download User Data
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- User account information -->
+                <div class="card">
+
+                    <h2 class="card__title">
+                        User Account Information
+                    </h2>
+
+                    <div class="user-info-grid" id="user-account-information">
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">User ID</span>
+                            <span class="user-info-value" data-user-field="id">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Username</span>
+                            <span class="user-info-value" data-user-field="username">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Email</span>
+                            <span class="user-info-value" data-user-field="email">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Phone</span>
+                            <span class="user-info-value" data-user-field="phone">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Account ID</span>
+                            <span class="user-info-value" data-user-field="accountId">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Wallet Balance</span>
+                            <span class="user-info-value" data-user-field="balance">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Status</span>
+                            <span class="user-info-value" data-user-field="status">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Role</span>
+                            <span class="user-info-value" data-user-field="role">—</span>
+                        </div>
+
+                        <div class="user-info-item">
+                            <span class="user-info-label">Registration Date</span>
+                            <span class="user-info-value" data-user-field="createdAt">—</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Selected user's orders -->
+                <div class="card table-card">
+
+                    <div class="user-orders-header">
+
+                        <h2 class="card__title">
+                            User Order History
+                        </h2>
+
+                        <div class="user-orders-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn--outline btn--sm"
+                                id="export-user-orders-csv">
+
+                                Export Orders CSV
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table" id="user-orders-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Service</th>
+                                    <th>Link</th>
+                                    <th>Quantity</th>
+                                    <th>Charge</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="user-orders-table-body">
+
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        Select a user to view their orders.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="footer">
+
+            <p class="footer__text">
+                © 2026 SMMMARIA Admin Panel. All rights reserved.
+            </p>
+
+        </footer>
+
     </div>
+
+    <!-- ================= ORDER DETAILS MODAL ================= -->
+    <div
+        class="modal"
+        id="order-details-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="order-details-title">
+
+        <div class="modal__overlay" id="order-details-overlay"></div>
+
+        <div class="modal__content order-details-content">
+
+            <div class="modal__header">
+
+                <h2 id="order-details-title">
+                    Order Details
+                </h2>
+
+                <button
+                    type="button"
+                    class="modal__close"
+                    id="close-order-details"
+                    aria-label="Close order details">
+
+                    ×
+                </button>
+
+            </div>
+
+            <div class="modal__body">
+
+                <div class="order-details-grid" id="order-details-content">
+
+                    <!-- JavaScript inserts order details here -->
+
+                </div>
+
+            </div>
+
+            <div class="modal__footer">
+
+                <button
+                    type="button"
+                    class="btn btn--outline"
+                    id="close-order-details-footer">
+
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Application -->
     <script type="module" src="assets/js/app.js"></script>
+
+</div>
+
 </body>
 </html>
