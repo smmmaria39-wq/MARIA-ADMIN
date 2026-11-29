@@ -1,17 +1,23 @@
 // ===============================================
-// Admin Orders Module
+// SMMMARIA ADMIN - ORDERS MODULE
 // ===============================================
 
 import { api } from '../utils/api.js';
 import { formatCurrency, formatDate } from '../utils/formatter.js';
 
 let allOrders = [];
+let allUsers = [];
+let allServices = [];
+
 let userMap = {};
 let serviceMap = {};
 let serviceIdMap = {};
-let allUsers = [];
 
 let currentUserView = null;
+let currentPage = 1;
+const PAGE_SIZE = 50;
+
+let initialized = false;
 
 // ===============================================
 // HELPERS
@@ -27,32 +33,46 @@ function escapeHTML(value) {
 }
 
 function normalizeStatus(status) {
-    return String(status || 'pending').toLowerCase().replace(/\s+/g, '_');
+    return String(status || 'pending')
+        .toLowerCase()
+        .replace(/\s+/g, '_');
 }
 
 function getUser(userId) {
-    return allUsers.find(user => String(user.id) === String(userId)) || {};
+    return allUsers.find(
+        user => String(user.id) === String(userId)
+    ) || {};
+}
+
+function getUserName(userId) {
+    const user = getUser(userId);
+
+    return user.username || user.email || 'Unknown User';
+}
+
+function getServiceName(order) {
+    return serviceMap[String(order.serviceId)] || 'Unknown Service';
+}
+
+function getSupplierServiceId(order) {
+    return serviceIdMap[String(order.serviceId)] || 'N/A';
 }
 
 function getUserOrders(userId) {
     return allOrders
         .filter(order => String(order.userId) === String(userId))
-        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-}
-
-function getServiceName(order) {
-    return serviceMap[order.serviceId] || 'Unknown Service';
-}
-
-function getSupplierServiceId(order) {
-    return serviceIdMap[order.serviceId] || 'N/A';
+        .sort((a, b) => {
+            return new Date(b.createdAt || 0) -
+                   new Date(a.createdAt || 0);
+        });
 }
 
 function getProgress(order) {
     const quantity = Number(order.quantity || 0);
     const remains = Number(order.remains || 0);
+    const status = normalizeStatus(order.status);
 
-    if (normalizeStatus(order.status) === 'completed') {
+    if (status === 'completed') {
         return 100;
     }
 
@@ -61,11 +81,14 @@ function getProgress(order) {
     }
 
     if (
-        normalizeStatus(order.status) === 'processing' ||
-        normalizeStatus(order.status) === 'in_progress' ||
-        normalizeStatus(order.status) === 'partial'
+        status === 'processing' ||
+        status === 'in_progress' ||
+        status === 'partial'
     ) {
-        return Math.max(0, Math.min(100, ((quantity - remains) / quantity) * 100));
+        return Math.max(
+            0,
+            Math.min(100, ((quantity - remains) / quantity) * 100)
+        );
     }
 
     return 0;
@@ -81,10 +104,46 @@ function getStatusBadge(status) {
     `;
 }
 
-function getUserName(userId) {
-    const user = getUser(userId);
+function getShortId(id) {
+    return String(id || 'N/A').substring(0, 8);
+}
 
-    return user.username || user.email || 'Unknown User';
+function getSafeLink(link) {
+    if (!link) return '';
+
+    try {
+        const url = new URL(link);
+
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+            return '';
+        }
+
+        return url.href;
+    } catch {
+        return '';
+    }
+}
+
+function getDateValue(date) {
+    if (!date) return 'N/A';
+
+    try {
+        return formatDate(date);
+    } catch {
+        return String(date);
+    }
+}
+
+function getCurrency(value) {
+    try {
+        return formatCurrency(Number(value || 0));
+    } catch {
+        return String(value || 0);
+    }
+}
+
+function getElement(id) {
+    return document.getElementById(id);
 }
 
 // ===============================================
@@ -92,82 +151,94 @@ function getUserName(userId) {
 // ===============================================
 
 export default async function initOrders() {
-    const container = document.querySelector('.table-card');
+    if (initialized) return;
 
-    if (!container) return;
+    const tableBody = getElement('orders-table-body');
 
-    const toolbar = container.querySelector('.table-toolbar');
-
-    container.innerHTML = '';
-
-    if (toolbar) {
-        container.appendChild(toolbar);
+    if (!tableBody) {
+        console.error('Orders table body was not found.');
+        return;
     }
 
-    container.insertAdjacentHTML(
-        'beforeend',
-        `<p class="text-center text-muted" style="padding:25px;">Loading orders...</p>`
-    );
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="9" class="text-center">
+                Loading orders...
+            </td>
+        </tr>
+    `;
 
     try {
-        const [ordersRes, usersRes, servicesRes] = await Promise.all([
-            api.getOrders(),
-            api.getUsers(),
-            api.getServices()
-        ]);
+        const [ordersResponse, usersResponse, servicesResponse] =
+            await Promise.all([
+                api.getOrders(),
+                api.getUsers(),
+                api.getServices()
+            ]);
 
-        allOrders = Array.isArray(ordersRes.data) ? ordersRes.data : [];
-        allUsers = Array.isArray(usersRes.data) ? usersRes.data : [];
-
-        const services = Array.isArray(servicesRes.data)
-            ? servicesRes.data
+        allOrders = Array.isArray(ordersResponse?.data)
+            ? ordersResponse.data
             : [];
 
-        // Reset maps
-        userMap = {};
-        serviceMap = {};
-        serviceIdMap = {};
+        allUsers = Array.isArray(usersResponse?.data)
+            ? usersResponse.data
+            : [];
 
-        // User lookup
-        allUsers.forEach(user => {
-            userMap[user.id] = user.username || user.email || 'Unknown User';
-        });
+        allServices = Array.isArray(servicesResponse?.data)
+            ? servicesResponse.data
+            : [];
 
-        // Service lookup
-        services.forEach(service => {
-            serviceMap[service.id] = service.name || 'Unknown Service';
+        buildMaps();
 
-            serviceIdMap[service.id] =
-                service.supplierServiceId ||
-                service.supplier_service_id ||
-                'N/A';
-        });
-
-        // Newest orders first
         allOrders.sort((a, b) => {
-            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+            return new Date(b.createdAt || 0) -
+                   new Date(a.createdAt || 0);
         });
 
         setupEventListeners();
 
+        initialized = true;
+
         renderTable();
 
     } catch (error) {
-        console.error('Failed to load orders:', error);
+        console.error('Orders loading error:', error);
 
-        container.innerHTML = '';
-
-        if (toolbar) {
-            container.appendChild(toolbar);
-        }
-
-        container.insertAdjacentHTML(
-            'beforeend',
-            `<p class="text-center text-danger" style="padding:25px;">
-                Failed to load orders.
-            </p>`
-        );
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-danger">
+                    Failed to load orders.
+                    Please refresh the page.
+                </td>
+            </tr>
+        `;
     }
+}
+
+// ===============================================
+// LOOKUP MAPS
+// ===============================================
+
+function buildMaps() {
+    userMap = {};
+    serviceMap = {};
+    serviceIdMap = {};
+
+    allUsers.forEach(user => {
+        userMap[String(user.id)] =
+            user.username || user.email || 'Unknown User';
+    });
+
+    allServices.forEach(service => {
+        serviceMap[String(service.id)] =
+            service.name || 'Unknown Service';
+
+        serviceIdMap[String(service.id)] =
+            service.supplierServiceId ||
+            service.supplier_service_id ||
+            service.providerServiceId ||
+            'N/A';
+    });
 }
 
 // ===============================================
@@ -175,300 +246,556 @@ export default async function initOrders() {
 // ===============================================
 
 function setupEventListeners() {
-    const container = document.querySelector('.table-card');
+    if (initialized) return;
 
-    if (!container) return;
+    // Search
+    getElement('orders-search')?.addEventListener('input', () => {
+        currentPage = 1;
+        renderTable();
+    });
 
-    const searchInput = container.querySelector(
-        '.table-toolbar input[type="text"], .table-toolbar input[type="search"]'
-    );
+    // Status filter
+    getElement('orders-status-filter')?.addEventListener('change', () => {
+        currentPage = 1;
+        renderTable();
+    });
 
-    const statusFilter = container.querySelector(
-        '.table-toolbar select'
-    );
+    // User filter
+    getElement('orders-user-filter')?.addEventListener('input', () => {
+        currentPage = 1;
+        renderTable();
+    });
 
-    if (searchInput) {
-        searchInput.addEventListener('input', renderTable);
-    }
-
-    if (statusFilter) {
-        statusFilter.addEventListener('change', renderTable);
-    }
-
-    // Delegated click handler
-    container.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-order-action]');
-
-        if (!button) return;
-
-        const action = button.dataset.orderAction;
-
-        if (action === 'view-order') {
-            showOrderDetails(button.dataset.orderId);
+    // Clear filters
+    getElement('clear-orders-filters')?.addEventListener('click', () => {
+        if (getElement('orders-search')) {
+            getElement('orders-search').value = '';
         }
 
-        if (action === 'view-user-orders') {
-            showUserOrders(button.dataset.userId);
+        if (getElement('orders-status-filter')) {
+            getElement('orders-status-filter').value = 'all';
         }
 
-        if (action === 'back-to-orders') {
-            currentUserView = null;
+        if (getElement('orders-user-filter')) {
+            getElement('orders-user-filter').value = '';
+        }
+
+        currentPage = 1;
+        renderTable();
+    });
+
+    // Pagination
+    getElement('orders-prev')?.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
             renderTable();
         }
+    });
 
-        if (action === 'download-user-csv') {
-            downloadUserCSV(button.dataset.userId);
+    getElement('orders-next')?.addEventListener('click', () => {
+        const totalPages = getTotalPages();
+
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderTable();
         }
+    });
 
-        if (action === 'download-user-json') {
-            downloadUserJSON(button.dataset.userId);
+    // Export all orders
+    getElement('export-orders-csv')?.addEventListener('click', () => {
+        downloadAllOrdersCSV();
+    });
+
+    getElement('export-orders-json')?.addEventListener('click', () => {
+        downloadAllOrdersJSON();
+    });
+
+    // Back to all orders
+    getElement('back-to-all-orders')?.addEventListener('click', () => {
+        showAllOrders();
+    });
+
+    // User export
+    getElement('download-user-data')?.addEventListener('click', () => {
+        if (currentUserView) {
+            downloadUserJSON(currentUserView);
         }
+    });
 
-        if (action === 'close-modal') {
-            closeModal();
+    getElement('export-user-orders-csv')?.addEventListener('click', () => {
+        if (currentUserView) {
+            downloadUserCSV(currentUserView);
+        }
+    });
+
+    // Order details modal
+    getElement('close-order-details')?.addEventListener('click', closeOrderModal);
+
+    getElement('close-order-details-footer')?.addEventListener('click', closeOrderModal);
+
+    getElement('order-details-overlay')?.addEventListener('click', closeOrderModal);
+
+    // Delegated order action buttons
+    document.addEventListener('click', handleOrderActions);
+
+    // Escape closes modal
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            closeOrderModal();
         }
     });
 }
 
 // ===============================================
-// MAIN TABLE
+// ACTION HANDLER
+// ===============================================
+
+function handleOrderActions(event) {
+    const button = event.target.closest('[data-order-action]');
+
+    if (!button) return;
+
+    const action = button.dataset.orderAction;
+    const orderId = button.dataset.orderId;
+    const userId = button.dataset.userId;
+
+    switch (action) {
+        case 'view-order':
+            showOrderDetails(orderId);
+            break;
+
+        case 'view-user-orders':
+            showUserOrders(userId);
+            break;
+
+        case 'back-to-orders':
+            showAllOrders();
+            break;
+
+        case 'download-user-csv':
+            downloadUserCSV(userId);
+            break;
+
+        case 'download-user-json':
+            downloadUserJSON(userId);
+            break;
+
+        case 'close-modal':
+            closeOrderModal();
+            break;
+    }
+}
+
+// ===============================================
+// FILTERING
+// ===============================================
+
+function getFilteredOrders() {
+    const searchTerm = (
+        getElement('orders-search')?.value || ''
+    ).toLowerCase().trim();
+
+    const selectedStatus = (
+        getElement('orders-status-filter')?.value || 'all'
+    ).toLowerCase();
+
+    const userSearch = (
+        getElement('orders-user-filter')?.value || ''
+    ).toLowerCase().trim();
+
+    return allOrders.filter(order => {
+        const username = getUserName(order.userId).toLowerCase();
+
+        const serviceName = getServiceName(order).toLowerCase();
+
+        const supplierId = String(
+            getSupplierServiceId(order)
+        ).toLowerCase();
+
+        const orderId = String(order.id || '').toLowerCase();
+
+        const link = String(order.link || '').toLowerCase();
+
+        const status = normalizeStatus(order.status);
+
+        const matchesSearch =
+            !searchTerm ||
+            username.includes(searchTerm) ||
+            serviceName.includes(searchTerm) ||
+            supplierId.includes(searchTerm) ||
+            orderId.includes(searchTerm) ||
+            link.includes(searchTerm);
+
+        const matchesStatus =
+            selectedStatus === 'all' ||
+            selectedStatus === 'all statuses' ||
+            status === normalizeStatus(selectedStatus);
+
+        const matchesUser =
+            !userSearch ||
+            username.includes(userSearch);
+
+        return matchesSearch && matchesStatus && matchesUser;
+    });
+}
+
+// ===============================================
+// PAGINATION
+// ===============================================
+
+function getTotalPages() {
+    const filteredOrders = getFilteredOrders();
+
+    return Math.max(
+        1,
+        Math.ceil(filteredOrders.length / PAGE_SIZE)
+    );
+}
+
+function updatePagination(totalItems) {
+    const totalPages = Math.max(
+        1,
+        Math.ceil(totalItems / PAGE_SIZE)
+    );
+
+    const previousButton = getElement('orders-prev');
+    const nextButton = getElement('orders-next');
+    const currentButton = getElement('orders-page-current');
+
+    if (previousButton) {
+        previousButton.disabled = currentPage <= 1;
+    }
+
+    if (nextButton) {
+        nextButton.disabled = currentPage >= totalPages;
+    }
+
+    if (currentButton) {
+        currentButton.textContent = `${currentPage} / ${totalPages}`;
+    }
+}
+
+// ===============================================
+// RENDER ALL ORDERS
 // ===============================================
 
 function renderTable() {
-    const container = document.querySelector('.table-card');
-
-    if (!container) return;
-
     if (currentUserView) {
         renderUserOrdersPage(currentUserView);
         return;
     }
 
-    const toolbar = container.querySelector('.table-toolbar');
+    const tableBody = getElement('orders-table-body');
 
-    const searchInput = toolbar?.querySelector(
-        'input[type="text"], input[type="search"]'
+    if (!tableBody) return;
+
+    const filteredOrders = getFilteredOrders();
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredOrders.length / PAGE_SIZE)
     );
 
-    const statusFilter = toolbar?.querySelector('select');
-
-    const searchTerm = searchInput
-        ? searchInput.value.toLowerCase().trim()
-        : '';
-
-    const selectedStatus = statusFilter
-        ? statusFilter.value.toLowerCase()
-        : '';
-
-    const filteredOrders = allOrders.filter(order => {
-        const userName = getUserName(order.userId).toLowerCase();
-        const serviceName = getServiceName(order).toLowerCase();
-        const supplierId = String(getSupplierServiceId(order)).toLowerCase();
-        const orderId = String(order.id || '').toLowerCase();
-        const orderLink = String(order.link || '').toLowerCase();
-
-        const matchesSearch =
-            !searchTerm ||
-            userName.includes(searchTerm) ||
-            serviceName.includes(searchTerm) ||
-            supplierId.includes(searchTerm) ||
-            orderId.includes(searchTerm) ||
-            orderLink.includes(searchTerm);
-
-        const statusValue = normalizeStatus(order.status);
-
-        const matchesStatus =
-            !selectedStatus ||
-            selectedStatus === 'all' ||
-            selectedStatus === 'all statuses' ||
-            statusValue === normalizeStatus(selectedStatus);
-
-        return matchesSearch && matchesStatus;
-    });
-
-    // Ensure newest orders always come first
-    filteredOrders.sort((a, b) => {
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-    });
-
-    container.innerHTML = '';
-
-    if (toolbar) {
-        container.appendChild(toolbar);
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
     }
 
-    if (filteredOrders.length === 0) {
-        container.insertAdjacentHTML(
-            'beforeend',
-            `<p class="text-center text-muted" style="padding:25px;">
-                No orders match your filters.
-            </p>`
-        );
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+
+    const pageOrders = filteredOrders.slice(
+        startIndex,
+        startIndex + PAGE_SIZE
+    );
+
+    updatePagination(filteredOrders.length);
+
+    if (pageOrders.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center">
+                    No orders found.
+                </td>
+            </tr>
+        `;
 
         return;
     }
 
-    // Group by user
-    const groupedByUser = {};
-
-    filteredOrders.forEach(order => {
-        const userId = order.userId || 'unknown';
-
-        if (!groupedByUser[userId]) {
-            groupedByUser[userId] = [];
-        }
-
-        groupedByUser[userId].push(order);
-    });
-
     let html = '';
 
-    for (const userId of Object.keys(groupedByUser)) {
-        const userOrders = groupedByUser[userId];
-        const userName = getUserName(userId);
+    pageOrders.forEach(order => {
+        const userName = getUserName(order.userId);
+        const serviceName = getServiceName(order);
+        const link = getSafeLink(order.link);
 
         html += `
-            <div class="card order-user-card"
-                 style="margin-top:20px;box-shadow:none;border:1px solid var(--border-color);">
+            <tr>
 
-                <div class="card__header"
-                     style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <td>
+                    #${escapeHTML(getShortId(order.id))}
+                </td>
 
-                    <h3 class="card__title" style="margin:0;">
+                <td>
+                    <button
+                        type="button"
+                        class="btn btn--outline btn--sm"
+                        data-order-action="view-user-orders"
+                        data-user-id="${escapeHTML(order.userId)}">
                         ${escapeHTML(userName)}
-                    </h3>
+                    </button>
+                </td>
 
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <td title="${escapeHTML(serviceName)}">
+                    ${escapeHTML(serviceName)}
+                </td>
 
-                        <span class="badge badge--info">
-                            ${userOrders.length} Orders
-                        </span>
+                <td>
+                    ${
+                        link
+                            ? `<a href="${escapeHTML(link)}"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-link">View Link</a>`
+                            : 'N/A'
+                    }
+                </td>
 
-                        <button
-                            type="button"
-                            class="btn btn--primary btn--sm"
-                            data-order-action="view-user-orders"
-                            data-user-id="${escapeHTML(userId)}">
+                <td>
+                    ${Number(order.quantity || 0).toLocaleString()}
+                </td>
 
-                            View User Orders
-                        </button>
+                <td>
+                    ${escapeHTML(getCurrency(order.charge))}
+                </td>
 
-                    </div>
-                </div>
+                <td>
+                    ${getStatusBadge(order.status)}
+                </td>
 
-                <div class="table-responsive">
-                    <table class="table datatable">
+                <td>
+                    ${escapeHTML(getDateValue(order.createdAt))}
+                </td>
 
-                        <thead>
-                            <tr>
-                                <th>Order ID</th>
-                                <th>Service</th>
-                                <th>Service ID</th>
-                                <th>Link</th>
-                                <th>Quantity</th>
-                                <th>Charge</th>
-                                <th>Progress</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
+                <td>
+                    <button
+                        type="button"
+                        class="btn btn--outline btn--sm"
+                        data-order-action="view-order"
+                        data-order-id="${escapeHTML(order.id)}">
+                        View
+                    </button>
+                </td>
 
-                        <tbody>
+            </tr>
         `;
+    });
 
-        userOrders.forEach(order => {
-            const serviceName = getServiceName(order);
-            const supplierServiceId = getSupplierServiceId(order);
-            const progress = getProgress(order);
-
-            const shortServiceName =
-                serviceName.length > 35
-                    ? serviceName.substring(0, 35) + '...'
-                    : serviceName;
-
-            const safeLink = escapeHTML(order.link || '#');
-
-            html += `
-                <tr>
-
-                    <td>
-                        #${escapeHTML(String(order.id || 'N/A').substring(0, 8))}
-                    </td>
-
-                    <td title="${escapeHTML(serviceName)}">
-                        ${escapeHTML(shortServiceName)}
-                    </td>
-
-                    <td>
-                        <span style="font-weight:600;color:var(--color-gold);">
-                            ${escapeHTML(supplierServiceId)}
-                        </span>
-                    </td>
-
-                    <td>
-                        ${
-                            order.link
-                                ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="text-link">View Link</a>`
-                                : 'N/A'
-                        }
-                    </td>
-
-                    <td>
-                        ${Number(order.quantity || 0).toLocaleString()}
-                    </td>
-
-                    <td>
-                        ${formatCurrency(order.charge || 0)}
-                    </td>
-
-                    <td>
-                        <div class="progress-bar">
-                            <div
-                                class="progress-bar__fill"
-                                style="width:${progress.toFixed(0)}%;">
-                            </div>
-                        </div>
-
-                        <small>${progress.toFixed(0)}%</small>
-                    </td>
-
-                    <td>
-                        ${getStatusBadge(order.status)}
-                    </td>
-
-                    <td>
-                        ${formatDate(order.createdAt)}
-                    </td>
-
-                    <td>
-                        <button
-                            type="button"
-                            class="btn btn--outline btn--sm"
-                            data-order-action="view-order"
-                            data-order-id="${escapeHTML(order.id)}">
-
-                            View
-                        </button>
-                    </td>
-
-                </tr>
-            `;
-        });
-
-        html += `
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-    }
-
-    container.insertAdjacentHTML('beforeend', html);
+    tableBody.innerHTML = html;
 }
 
 // ===============================================
-// INDIVIDUAL ORDER DETAILS
+// VIEW USER ORDERS
+// ===============================================
+
+function showUserOrders(userId) {
+    if (!userId) return;
+
+    currentUserView = String(userId);
+
+    const allOrdersView = getElement('all-orders-view');
+    const userOrdersView = getElement('user-orders-view');
+
+    if (allOrdersView) {
+        allOrdersView.classList.add('hidden');
+    }
+
+    if (userOrdersView) {
+        userOrdersView.classList.add('active');
+        userOrdersView.classList.remove('hidden');
+    }
+
+    renderUserOrdersPage(userId);
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// ===============================================
+// RETURN TO ALL ORDERS
+// ===============================================
+
+function showAllOrders() {
+    currentUserView = null;
+
+    const allOrdersView = getElement('all-orders-view');
+    const userOrdersView = getElement('user-orders-view');
+
+    if (allOrdersView) {
+        allOrdersView.classList.remove('hidden');
+    }
+
+    if (userOrdersView) {
+        userOrdersView.classList.remove('active');
+        userOrdersView.classList.add('hidden');
+    }
+
+    renderTable();
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// ===============================================
+// RENDER USER ACCOUNT + ORDER HISTORY
+// ===============================================
+
+function renderUserOrdersPage(userId) {
+    const user = getUser(userId);
+
+    const userOrders = getUserOrders(userId);
+
+    const username = user.username || user.email || 'Unknown User';
+
+    const totalSpent = userOrders.reduce((sum, order) => {
+        return sum + Number(order.charge || 0);
+    }, 0);
+
+    // User heading
+    const title = getElement('selected-user-title');
+
+    if (title) {
+        title.textContent = `${username}'s Orders`;
+    }
+
+    const subtitle = getElement('selected-user-subtitle');
+
+    if (subtitle) {
+        subtitle.textContent =
+            `Account information and ${userOrders.length} orders`;
+    }
+
+    // Account information
+    const accountContainer = getElement('user-account-information');
+
+    if (accountContainer) {
+        const fields = [
+            ['id', 'User ID', user.id],
+            ['username', 'Username', user.username],
+            ['email', 'Email', user.email],
+            ['phone', 'Phone', user.phoneNumber || user.phone],
+            ['accountId', 'Account ID', user.accountId || user.account_id],
+            ['balance', 'Wallet Balance', getCurrency(user.balance)],
+            ['status', 'Status', user.status],
+            ['role', 'Role', user.role],
+            ['createdAt', 'Registration Date', getDateValue(user.createdAt)],
+            ['totalOrders', 'Total Orders', userOrders.length],
+            ['totalSpent', 'Total Order Charges', getCurrency(totalSpent)]
+        ];
+
+        accountContainer.innerHTML = fields.map(field => {
+            const label = field[1];
+            const value = field[2];
+
+            return `
+                <div class="user-info-item">
+
+                    <span class="user-info-label">
+                        ${escapeHTML(label)}
+                    </span>
+
+                    <span class="user-info-value">
+                        ${escapeHTML(value ?? 'N/A')}
+                    </span>
+
+                </div>
+            `;
+        }).join('');
+    }
+
+    // User orders table
+    const tableBody = getElement('user-orders-table-body');
+
+    if (!tableBody) return;
+
+    if (userOrders.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center">
+                    This user has no orders.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    let html = '';
+
+    userOrders.forEach(order => {
+        const serviceName = getServiceName(order);
+        const link = getSafeLink(order.link);
+
+        html += `
+            <tr>
+
+                <td>
+                    #${escapeHTML(getShortId(order.id))}
+                </td>
+
+                <td title="${escapeHTML(serviceName)}">
+                    ${escapeHTML(serviceName)}
+                </td>
+
+                <td>
+                    ${
+                        link
+                            ? `<a href="${escapeHTML(link)}"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-link">View Link</a>`
+                            : 'N/A'
+                    }
+                </td>
+
+                <td>
+                    ${Number(order.quantity || 0).toLocaleString()}
+                </td>
+
+                <td>
+                    ${escapeHTML(getCurrency(order.charge))}
+                </td>
+
+                <td>
+                    ${getStatusBadge(order.status)}
+                </td>
+
+                <td>
+                    ${escapeHTML(getDateValue(order.createdAt))}
+                </td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="btn btn--outline btn--sm"
+                        data-order-action="view-order"
+                        data-order-id="${escapeHTML(order.id)}">
+                        View
+                    </button>
+                </td>
+
+            </tr>
+        `;
+    });
+
+    tableBody.innerHTML = html;
+}
+
+// ===============================================
+// ORDER DETAILS
 // ===============================================
 
 function showOrderDetails(orderId) {
@@ -481,7 +808,7 @@ function showOrderDetails(orderId) {
     const user = getUser(order.userId);
 
     const serviceName = getServiceName(order);
-    const supplierServiceId = getSupplierServiceId(order);
+
     const progress = getProgress(order);
 
     const details = [
@@ -491,413 +818,146 @@ function showOrderDetails(orderId) {
         ['Email', user.email],
         ['Phone', user.phoneNumber || user.phone],
         ['Account ID', user.accountId || user.account_id],
+        ['Wallet Balance', getCurrency(user.balance)],
         ['Service', serviceName],
-        ['Supplier Service ID', supplierServiceId],
+        ['Service ID', order.serviceId],
+        ['Supplier Service ID', getSupplierServiceId(order)],
         ['Link', order.link],
         ['Quantity', order.quantity],
-        ['Charge', formatCurrency(order.charge || 0)],
+        ['Charge', getCurrency(order.charge)],
         ['Start Count', order.startCount ?? order.start_count],
         ['Remains', order.remains],
         ['Progress', `${progress.toFixed(0)}%`],
         ['Status', order.status],
-        ['Created', formatDate(order.createdAt)],
-        ['Updated', formatDate(order.updatedAt)],
+        ['Created At', order.createdAt],
+        ['Updated At', order.updatedAt],
         ['Provider Order ID', order.providerOrderId || order.externalOrderId]
     ];
 
-    let rows = '';
+    const content = getElement('order-details-content');
 
-    details.forEach(([label, value]) => {
-        if (value === undefined || value === null || value === '') {
-            value = 'N/A';
-        }
+    if (!content) return;
 
-        rows += `
-            <div style="
-                display:grid;
-                grid-template-columns:minmax(140px, 35%) 1fr;
-                gap:12px;
-                padding:12px 0;
-                border-bottom:1px solid var(--border-color);
-            ">
+    content.innerHTML = details.map(([label, value]) => {
+        return `
+            <div class="order-detail-item">
 
-                <strong>${escapeHTML(label)}</strong>
+                <span class="order-detail-label">
+                    ${escapeHTML(label)}
+                </span>
 
-                <span style="word-break:break-word;">
-                    ${escapeHTML(value)}
+                <span class="order-detail-value">
+                    ${escapeHTML(value ?? 'N/A')}
                 </span>
 
             </div>
         `;
-    });
+    }).join('');
 
-    openModal(`
-        <h2 style="margin-bottom:15px;">Order Details</h2>
+    const modal = getElement('order-details-modal');
 
-        <div style="max-height:65vh;overflow:auto;">
-            ${rows}
-        </div>
-
-        <div style="display:flex;justify-content:flex-end;margin-top:20px;">
-            <button
-                type="button"
-                class="btn btn--primary"
-                data-order-action="close-modal">
-                Close
-            </button>
-        </div>
-    `);
+    if (modal) {
+        modal.classList.add('active');
+    }
 }
 
 // ===============================================
-// USER-SPECIFIC ORDERS PAGE
+// CLOSE ORDER DETAILS
 // ===============================================
 
-function showUserOrders(userId) {
-    currentUserView = userId;
-    renderUserOrdersPage(userId);
+function closeOrderModal() {
+    const modal = getElement('order-details-modal');
+
+    if (modal) {
+        modal.classList.remove('active');
+    }
 }
 
-function renderUserOrdersPage(userId) {
-    const container = document.querySelector('.table-card');
+// ===============================================
+// CSV HELPERS
+// ===============================================
 
-    if (!container) return;
+function csvEscape(value) {
+    const text = String(value ?? '');
 
-    const toolbar = container.querySelector('.table-toolbar');
+    return `"${text.replace(/"/g, '""')}"`;
+}
 
-    const user = getUser(userId);
-    const userOrders = getUserOrders(userId);
+function rowsToCSV(rows) {
+    return rows.map(row => {
+        return row.map(csvEscape).join(',');
+    }).join('\r\n');
+}
 
-    const username = user.username || 'Unknown User';
+// ===============================================
+// EXPORT ALL ORDERS CSV
+// ===============================================
 
-    const totalSpent = userOrders.reduce((sum, order) => {
-        return sum + Number(order.charge || 0);
-    }, 0);
-
-    const accountDetails = [
-        ['User ID', user.id],
-        ['Username', user.username],
-        ['Email', user.email],
-        ['Phone Number', user.phoneNumber || user.phone],
-        ['Account ID', user.accountId || user.account_id],
-        ['Balance', formatCurrency(user.balance || 0)],
-        ['Status', user.status],
-        ['Role', user.role],
-        ['Registration Date', formatDate(user.createdAt)],
-        ['Total Orders', userOrders.length],
-        ['Total Order Charges', formatCurrency(totalSpent)]
+function downloadAllOrdersCSV() {
+    const rows = [
+        [
+            'Order ID',
+            'User ID',
+            'Username',
+            'Email',
+            'Service',
+            'Service ID',
+            'Supplier Service ID',
+            'Link',
+            'Quantity',
+            'Charge',
+            'Start Count',
+            'Remains',
+            'Progress',
+            'Status',
+            'Created At',
+            'Updated At'
+        ]
     ];
 
-    let accountHTML = '';
+    allOrders.forEach(order => {
+        const user = getUser(order.userId);
 
-    accountDetails.forEach(([label, value]) => {
-        if (value === undefined || value === null || value === '') {
-            value = 'N/A';
-        }
-
-        accountHTML += `
-            <div style="
-                padding:12px;
-                border:1px solid var(--border-color);
-                border-radius:8px;
-            ">
-                <small class="text-muted">
-                    ${escapeHTML(label)}
-                </small>
-
-                <div style="margin-top:6px;word-break:break-word;font-weight:600;">
-                    ${escapeHTML(value)}
-                </div>
-            </div>
-        `;
-    });
-
-    container.innerHTML = '';
-
-    if (toolbar) {
-        container.appendChild(toolbar);
-    }
-
-    let html = `
-        <div style="padding:15px 0;">
-
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                gap:12px;
-                flex-wrap:wrap;
-                margin-bottom:20px;
-            ">
-
-                <div>
-                    <h2>${escapeHTML(username)}'s Orders</h2>
-
-                    <p class="text-muted">
-                        Complete account information and order history
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    class="btn btn--outline"
-                    data-order-action="back-to-orders">
-
-                    ← Back to All Orders
-                </button>
-
-            </div>
-
-            <div class="card" style="margin-bottom:20px;">
-
-                <div class="card__header">
-                    <h3 class="card__title">User Account Information</h3>
-                </div>
-
-                <div style="
-                    padding:15px;
-                    display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-                    gap:12px;
-                ">
-                    ${accountHTML}
-                </div>
-
-                <div style="
-                    display:flex;
-                    gap:10px;
-                    flex-wrap:wrap;
-                    padding:0 15px 15px;
-                ">
-
-                    <button
-                        type="button"
-                        class="btn btn--primary"
-                        data-order-action="download-user-csv"
-                        data-user-id="${escapeHTML(userId)}">
-
-                        Download Account & Orders CSV
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn btn--outline"
-                        data-order-action="download-user-json"
-                        data-user-id="${escapeHTML(userId)}">
-
-                        Download Full JSON
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div class="card">
-
-                <div class="card__header">
-                    <h3 class="card__title">
-                        All Orders (${userOrders.length})
-                    </h3>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table datatable">
-
-                        <thead>
-                            <tr>
-                                <th>Order ID</th>
-                                <th>Service</th>
-                                <th>Service ID</th>
-                                <th>Link</th>
-                                <th>Quantity</th>
-                                <th>Charge</th>
-                                <th>Progress</th>
-                                <th>Status</th>
-                                <th>Date</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-    `;
-
-    if (userOrders.length === 0) {
-        html += `
-            <tr>
-                <td colspan="10" class="text-center">
-                    This user has no orders.
-                </td>
-            </tr>
-        `;
-    }
-
-    userOrders.forEach(order => {
-        const serviceName = getServiceName(order);
-        const progress = getProgress(order);
-
-        html += `
-            <tr>
-
-                <td>
-                    #${escapeHTML(String(order.id || 'N/A').substring(0, 8))}
-                </td>
-
-                <td title="${escapeHTML(serviceName)}">
-                    ${escapeHTML(serviceName)}
-                </td>
-
-                <td>
-                    ${escapeHTML(getSupplierServiceId(order))}
-                </td>
-
-                <td>
-                    ${
-                        order.link
-                            ? `<a href="${escapeHTML(order.link)}" target="_blank" rel="noopener noreferrer" class="text-link">View Link</a>`
-                            : 'N/A'
-                    }
-                </td>
-
-                <td>
-                    ${Number(order.quantity || 0).toLocaleString()}
-                </td>
-
-                <td>
-                    ${formatCurrency(order.charge || 0)}
-                </td>
-
-                <td>
-                    <div class="progress-bar">
-                        <div
-                            class="progress-bar__fill"
-                            style="width:${progress.toFixed(0)}%;">
-                        </div>
-                    </div>
-
-                    <small>${progress.toFixed(0)}%</small>
-                </td>
-
-                <td>
-                    ${getStatusBadge(order.status)}
-                </td>
-
-                <td>
-                    ${formatDate(order.createdAt)}
-                </td>
-
-                <td>
-                    <button
-                        type="button"
-                        class="btn btn--outline btn--sm"
-                        data-order-action="view-order"
-                        data-order-id="${escapeHTML(order.id)}">
-
-                        View
-                    </button>
-                </td>
-
-            </tr>
-        `;
-    });
-
-    html += `
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-    `;
-
-    container.insertAdjacentHTML('beforeend', html);
-}
-
-// ===============================================
-// DOWNLOAD USER CSV
-// ===============================================
-
-function downloadUserCSV(userId) {
-    const user = getUser(userId);
-    const userOrders = getUserOrders(userId);
-
-    const rows = [];
-
-    // Account information section
-    rows.push(['USER ACCOUNT INFORMATION']);
-    rows.push(['User ID', user.id || '']);
-    rows.push(['Username', user.username || '']);
-    rows.push(['Email', user.email || '']);
-    rows.push(['Phone', user.phoneNumber || user.phone || '']);
-    rows.push(['Account ID', user.accountId || user.account_id || '']);
-    rows.push(['Balance', user.balance || 0]);
-    rows.push(['Status', user.status || '']);
-    rows.push(['Role', user.role || '']);
-    rows.push(['Registration Date', user.createdAt || '']);
-    rows.push([]);
-
-    // Orders section
-    rows.push(['USER ORDER HISTORY']);
-
-    rows.push([
-        'Order ID',
-        'Service',
-        'Supplier Service ID',
-        'Link',
-        'Quantity',
-        'Charge',
-        'Start Count',
-        'Remains',
-        'Status',
-        'Created At',
-        'Updated At'
-    ]);
-
-    userOrders.forEach(order => {
         rows.push([
-            order.id || '',
+            order.id,
+            order.userId,
+            user.username,
+            user.email,
             getServiceName(order),
+            order.serviceId,
             getSupplierServiceId(order),
-            order.link || '',
-            order.quantity || 0,
-            order.charge || 0,
-            order.startCount ?? order.start_count ?? '',
-            order.remains ?? '',
-            order.status || '',
-            order.createdAt || '',
-            order.updatedAt || ''
+            order.link,
+            order.quantity,
+            order.charge,
+            order.startCount ?? order.start_count,
+            order.remains,
+            `${getProgress(order).toFixed(0)}%`,
+            order.status,
+            order.createdAt,
+            order.updatedAt
         ]);
     });
 
-    const csv = rows.map(row =>
-        row.map(value => {
-            const text = String(value ?? '');
-
-            return `"${text.replace(/"/g, '""')}"`;
-        }).join(',')
-    ).join('\n');
-
     downloadFile(
-        csv,
-        `${safeFilename(user.username || user.id || 'user')}-orders.csv`,
+        rowsToCSV(rows),
+        'smmaria-all-orders.csv',
         'text/csv;charset=utf-8'
     );
 }
 
 // ===============================================
-// DOWNLOAD USER JSON
+// EXPORT ALL ORDERS JSON
 // ===============================================
 
-function downloadUserJSON(userId) {
-    const user = getUser(userId);
-    const userOrders = getUserOrders(userId);
-
+function downloadAllOrdersJSON() {
     const exportData = {
         exportedAt: new Date().toISOString(),
 
-        account: user,
+        totalOrders: allOrders.length,
 
-        orders: userOrders.map(order => ({
+        orders: allOrders.map(order => ({
             ...order,
+            username: getUserName(order.userId),
             serviceName: getServiceName(order),
             supplierServiceId: getSupplierServiceId(order)
         }))
@@ -905,13 +965,120 @@ function downloadUserJSON(userId) {
 
     downloadFile(
         JSON.stringify(exportData, null, 2),
-        `${safeFilename(user.username || user.id || 'user')}-full-data.json`,
+        'smmaria-all-orders.json',
         'application/json'
     );
 }
 
 // ===============================================
-// FILE DOWNLOAD HELPERS
+// EXPORT USER CSV
+// ===============================================
+
+function downloadUserCSV(userId) {
+    const user = getUser(userId);
+
+    const userOrders = getUserOrders(userId);
+
+    const rows = [];
+
+    rows.push(['USER ACCOUNT INFORMATION']);
+
+    rows.push(['User ID', user.id]);
+    rows.push(['Username', user.username]);
+    rows.push(['Email', user.email]);
+    rows.push(['Phone', user.phoneNumber || user.phone]);
+    rows.push(['Account ID', user.accountId || user.account_id]);
+    rows.push(['Wallet Balance', user.balance]);
+    rows.push(['Status', user.status]);
+    rows.push(['Role', user.role]);
+    rows.push(['Registration Date', user.createdAt]);
+    rows.push(['Total Orders', userOrders.length]);
+
+    rows.push([]);
+
+    rows.push(['USER ORDER HISTORY']);
+
+    rows.push([
+        'Order ID',
+        'Service',
+        'Service ID',
+        'Supplier Service ID',
+        'Link',
+        'Quantity',
+        'Charge',
+        'Start Count',
+        'Remains',
+        'Progress',
+        'Status',
+        'Created At',
+        'Updated At'
+    ]);
+
+    userOrders.forEach(order => {
+        rows.push([
+            order.id,
+            getServiceName(order),
+            order.serviceId,
+            getSupplierServiceId(order),
+            order.link,
+            order.quantity,
+            order.charge,
+            order.startCount ?? order.start_count,
+            order.remains,
+            `${getProgress(order).toFixed(0)}%`,
+            order.status,
+            order.createdAt,
+            order.updatedAt
+        ]);
+    });
+
+    downloadFile(
+        rowsToCSV(rows),
+        `${safeFilename(user.username || user.id)}-account-orders.csv`,
+        'text/csv;charset=utf-8'
+    );
+}
+
+// ===============================================
+// EXPORT USER JSON
+// ===============================================
+
+function downloadUserJSON(userId) {
+    const user = getUser(userId);
+
+    const userOrders = getUserOrders(userId);
+
+    const exportData = {
+        exportedAt: new Date().toISOString(),
+
+        account: user,
+
+        orderSummary: {
+            totalOrders: userOrders.length,
+
+            totalCharges: userOrders.reduce(
+                (sum, order) => sum + Number(order.charge || 0),
+                0
+            )
+        },
+
+        orders: userOrders.map(order => ({
+            ...order,
+            serviceName: getServiceName(order),
+            supplierServiceId: getSupplierServiceId(order),
+            progress: getProgress(order)
+        }))
+    };
+
+    downloadFile(
+        JSON.stringify(exportData, null, 2),
+        `${safeFilename(user.username || user.id)}-full-data.json`,
+        'application/json'
+    );
+}
+
+// ===============================================
+// DOWNLOAD HELPER
 // ===============================================
 
 function safeFilename(value) {
@@ -921,7 +1088,11 @@ function safeFilename(value) {
 }
 
 function downloadFile(content, filename, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
+    const blob = new Blob(
+        [content],
+        { type: mimeType }
+    );
+
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
@@ -930,59 +1101,12 @@ function downloadFile(content, filename, mimeType) {
     link.download = filename;
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-// ===============================================
-// MODAL
-// ===============================================
-
-function openModal(content) {
-    closeModal();
-
-    const modal = document.createElement('div');
-
-    modal.id = 'orders-details-modal';
-
-    modal.style.cssText = `
-        position:fixed;
-        inset:0;
-        z-index:99999;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        padding:20px;
-        background:rgba(0,0,0,0.65);
-    `;
-
-    modal.innerHTML = `
-        <div style="
-            width:100%;
-            max-width:700px;
-            max-height:90vh;
-            overflow:auto;
-            padding:24px;
-            border-radius:12px;
-            background:var(--bg-card, #1e293b);
-            color:var(--text-primary, #f1f5f9);
-            border:1px solid var(--border-color, #334155);
-        ">
-            ${content}
-        </div>
-    `;
-
-    modal.addEventListener('click', event => {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
-
-    document.body.appendChild(modal);
-}
-
-function closeModal() {
-    document.getElementById('orders-details-modal')?.remove();
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
 }
