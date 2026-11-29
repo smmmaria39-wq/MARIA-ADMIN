@@ -23,7 +23,3 @@ html[data-theme="dark"] {
  --sidebar-text-active: #fff;
  --sidebar-hover: #334155;
 }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Dark theme: screenshot-inspired deep navy / slate */
-html[data-theme="dark"]{color-scheme:dark;--bg-body:#0e1526;--bg-card:#1e293b;--bg-sidebar:#1e293b;--bg-navbar:#1b2639;--bg-input:#26354b;--bg-hover:#2b3a50;--text-primary:#eef3fb;--text-secondary:#c3cede;--text-muted:#8f9fb5;--text-inverse:#111827;--border-color:#334155;--border-color-light:#29384d;--sidebar-text:#c3cede;--sidebar-text-active:#fff;--sidebar-hover:#2d3b51;--color-gold:#f5a623;--shadow-sm:0 1px 2px rgba(0,0,0,.25);--shadow-md:0 6px 18px rgba(0,0,0,.22);--shadow-lg:0 18px 40px rgba(0,0,0,.34)}html[data-theme="dark"] body{background:var(--bg-body);color:var(--text-primary)}html[data-theme="dark"] .sidebar__header,html[data-theme="dark"] .sidebar__footer{border-color:var(--border-color)}html[data-theme="dark"] .sidebar__logo{color:#f4f7fc}html[data-theme="dark"] .card,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .table-card,html[data-theme="dark"] .chart-card{border-color:var(--border-color)}html[data-theme="dark"] .table th{background:#29384d}html[data-theme="dark"] .btn-secondary,html[data-theme="dark"] .btn-outline{background:var(--bg-card);color:var(--text-primary);border-color:var(--border-color)}

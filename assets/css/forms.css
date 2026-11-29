@@ -141,7 +141,3 @@
     font-weight: bold;
 }
 .checkbox-label { font-size: var(--fs-sm); color: var(--text-secondary); }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Forms: modern control sizing and mobile usability */
-.form-group{min-width:0}.form-group label,.form-label{display:block;margin-bottom:.4rem;color:var(--text-secondary);font-size:.88rem;font-weight:600}.form-input,.form-control,input[type="text"],input[type="email"],input[type="number"],input[type="password"],input[type="search"],select,textarea{width:100%;min-height:44px;background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border-color);border-radius:9px;padding:.65rem .8rem;transition:border-color .15s,box-shadow .15s}.form-input:focus,.form-control:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:var(--color-gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-gold) 18%,transparent)}textarea{min-height:100px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.form-group--full{grid-column:1/-1}.form-help,.help-text{font-size:.8rem;color:var(--text-muted);margin-top:.3rem}.form-error,.invalid-feedback{color:var(--color-danger);font-size:.82rem}.is-invalid,.form-input.invalid{border-color:var(--color-danger)!important}.form-actions{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin-top:1rem}

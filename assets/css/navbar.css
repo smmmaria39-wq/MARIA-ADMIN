@@ -117,7 +117,3 @@
 }
 .profile__name { font-weight: 600; font-size: var(--fs-sm); color: var(--text-primary); }
 .profile__role { font-size: var(--fs-xs); color: var(--text-muted); }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Header and compact mobile toolbar */
-.navbar{min-height:var(--navbar-height);height:auto;padding:calc(.35rem + var(--safe-top)) clamp(.6rem,1.5vw,1.25rem) .35rem;background:var(--bg-navbar);border-bottom:1px solid var(--border-color);gap:.6rem;z-index:var(--z-navbar)}.navbar__left,.navbar__right{min-width:0;display:flex;align-items:center;gap:.5rem}.navbar__right{margin-left:auto}.navbar__toggle{display:inline-flex}.navbar__search{min-width:0;max-width:480px}.navbar__search input{width:100%;min-height:40px}.navbar button,.navbar a{min-height:var(--touch-target)}.profile__info{min-width:0}.navbar__status,.system-status{white-space:nowrap}.navbar__right>*{flex:0 0 auto}

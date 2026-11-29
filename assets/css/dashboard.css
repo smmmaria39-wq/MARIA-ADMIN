@@ -94,7 +94,3 @@ html[data-theme="dark"] .balance-card__amount { color: #fff; }
 /* Filter Card (Services Page) */
 .filter-card { padding: var(--spacing-md); margin-bottom: var(--spacing-lg); }
 .filter-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--spacing-sm); }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Dashboard grid, stat cards, activity and chart panels */
-.dashboard-grid,.stats-grid,.dashboard-stats,.quick-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.dashboard-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.dashboard-card,.dashboard-section{min-width:0}.dashboard-stat,.stat-card{min-height:116px}.dashboard-card h3,.section-title{margin:0 0 .85rem}.activity-list,.recent-activity{display:flex;flex-direction:column}.activity-item,.recent-activity-item{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 0;border-bottom:1px solid var(--border-color)}.activity-item:last-child,.recent-activity-item:last-child{border-bottom:0}.activity-icon{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg-hover);color:var(--color-gold)}.chart-card{min-height:260px}.dashboard-grid>*{min-width:0}

@@ -49,7 +49,3 @@
 .table tbody tr {
     transition: background-color var(--transition-fast);
 }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Motion and skeleton animation */
-@keyframes skeleton-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@keyframes app-fade-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}.skeleton-block,.skeleton,.page-skeleton [class*="skeleton"]{background:linear-gradient(100deg,var(--skeleton-base,#e6eaf0) 25%,var(--skeleton-highlight,#f5f7fa) 45%,var(--skeleton-base,#e6eaf0) 65%);background-size:220% 100%;animation:skeleton-shimmer 1.35s ease-in-out infinite;border-radius:9px;color:transparent!important}.skeleton-block{min-height:14px}.skeleton-heading{height:26px;width:40%;max-width:320px}.skeleton-row{height:42px;width:100%}.skeleton-card{min-height:120px}.skeleton-panel{min-height:240px}.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.page-skeleton{display:grid;gap:1rem}.is-loading .skeleton-block{display:block}.skeleton-block[hidden]{display:none!important}html[data-theme="dark"] .skeleton-block,html[data-theme="dark"] .skeleton,html[data-theme="dark"] .page-skeleton [class*="skeleton"]{--skeleton-base:#2b394d;--skeleton-highlight:#3a4a60}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.skeleton-block,.skeleton{animation:none;background:var(--skeleton-base,#e6eaf0)}}

@@ -161,7 +161,3 @@ html[data-theme="dark"] .auth-card {
 .error-code { font-size: 8rem; font-weight: 700; line-height: 1; margin-bottom: var(--spacing-md); }
 .error-title { font-size: var(--fs-2xl); margin-bottom: var(--spacing-sm); }
 .error-text { color: var(--text-muted); margin-bottom: var(--spacing-xl); }
-
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Layout polish and app viewport */
-.app-container{min-height:100vh;min-height:100dvh;background:var(--bg-body);color:var(--text-primary);overflow-x:clip}.main-wrapper{min-height:100vh;min-height:100dvh;min-width:0}.content-area{width:100%;max-width:var(--content-max-width);margin-inline:auto;padding:clamp(14px,2vw,28px);padding-bottom:calc(clamp(14px,2vw,28px) + var(--safe-bottom));min-width:0}.page-header{align-items:center}.page-header>*{min-width:0}.page-actions,.header-actions,.toolbar-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.content-area>*{min-width:0}.footer{padding-bottom:calc(var(--spacing-lg) + var(--safe-bottom))}.main-wrapper,.content-area,.card,.table-card,.chart-card{min-width:0}
