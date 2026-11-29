@@ -1,11 +1,15 @@
 // ===============================================
 // Admin Dashboard Module
-// UPDATE:
-// 1. Recent Activity loads all available users, orders and payments.
-// 2. Recent Activity displays ALL available events, not only 6.
-// 3. Events are sorted newest first.
-// 4. Latest Orders are sorted newest first.
-// 5. Existing dashboard stats, chart and layout preserved.
+//
+// Updates:
+// 1. Revenue chart uses real settled deposits.
+// 2. Recent Activity includes deposits, orders and registrations.
+// 3. Recent Activity only includes events from the last 7 days.
+// 4. Recent Activity is limited to 7 events.
+// 5. Recent Activity is sorted newest first.
+// 6. Latest Orders are sorted newest first.
+// 7. Latest Orders displays the 5 newest available orders.
+// 8. Usernames and service names are displayed instead of IDs.
 // ===============================================
 
 import { api } from '../utils/api.js';
@@ -20,7 +24,13 @@ let paymentsCache = [];
 // STATUS NORMALIZATION
 // ===============================================
 
-const SUCCESS_STATUSES = ['approved', 'completed', 'success', 'successful'];
+const SUCCESS_STATUSES = [
+  'approved',
+  'completed',
+  'success',
+  'successful'
+];
+
 const FAILED_STATUSES = [
   'rejected',
   'failed',
@@ -30,89 +40,55 @@ const FAILED_STATUSES = [
   'refunded'
 ];
 
+const IN_FLIGHT_STATUSES = [
+  'pending',
+  'processing',
+  'in progress'
+];
+
 function normalizeStatus(status) {
   return String(status || '').toLowerCase().trim();
 }
 
-const isSuccessfulStatus = (status) =>
+const isSuccessfulStatus = status =>
   SUCCESS_STATUSES.includes(normalizeStatus(status));
 
-const isFailedStatus = (status) =>
+const isFailedStatus = status =>
   FAILED_STATUSES.includes(normalizeStatus(status));
 
-const isInFlightStatus = (status) =>
-  ['pending', 'processing', 'in progress'].includes(normalizeStatus(status));
+const isInFlightStatus = status =>
+  IN_FLIGHT_STATUSES.includes(normalizeStatus(status));
 
 function getOrderBadgeClass(status) {
-  const s = normalizeStatus(status);
+  const normalized = normalizeStatus(status);
 
-  if (SUCCESS_STATUSES.includes(s)) return 'success';
-  if (isFailedStatus(s)) return 'danger';
-  if (isInFlightStatus(s)) return 'warning';
+  if (isSuccessfulStatus(normalized)) return 'success';
+  if (isFailedStatus(normalized)) return 'danger';
+  if (isInFlightStatus(normalized)) return 'warning';
 
   return 'info';
 }
 
 // ===============================================
-// RESPONSE ARRAY HANDLER
-// Supports common API response structures.
+// DATE HELPERS
 // ===============================================
 
-function getArray(response) {
-  if (Array.isArray(response)) return response;
+function getTimestamp(value) {
+  if (!value) return 0;
 
-  if (Array.isArray(response?.data)) {
-    return response.data;
-  }
-
-  if (Array.isArray(response?.data?.items)) {
-    return response.data.items;
-  }
-
-  if (Array.isArray(response?.data?.results)) {
-    return response.data.results;
-  }
-
-  if (Array.isArray(response?.items)) {
-    return response.items;
-  }
-
-  if (Array.isArray(response?.results)) {
-    return response.results;
-  }
-
-  return [];
-}
-
-// ===============================================
-// DATE SORTING
-// Newest events/orders first.
-// ===============================================
-
-function getTimestamp(item) {
-  const timestamp = new Date(
-    item?.createdAt ||
-    item?.created_at ||
-    item?.date ||
-    item?.timestamp ||
-    0
-  ).getTime();
+  const timestamp = new Date(value).getTime();
 
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
-function sortNewestFirst(items) {
-  return [...items].sort((a, b) => getTimestamp(b) - getTimestamp(a));
-}
+function timeAgo(value) {
+  const timestamp = getTimestamp(value);
 
-// ===============================================
-// RELATIVE TIME
-// ===============================================
+  if (!timestamp) return 'Unknown time';
 
-function timeAgo(ts) {
-  const diff = Date.now() - new Date(ts).getTime();
+  const diff = Date.now() - timestamp;
 
-  if (isNaN(diff)) return '';
+  if (diff < 0) return 'Just now';
 
   const mins = Math.floor(diff / 60000);
 
@@ -129,101 +105,118 @@ function timeAgo(ts) {
 }
 
 // ===============================================
-// DASHBOARD INITIALIZATION
+// INITIALIZE DASHBOARD
 // ===============================================
 
 export default async function initDashboard() {
   try {
-    // Fetch all required dashboard data.
-    // Users, orders and payments are fetched directly
-    // instead of relying on limited recent dashboard data.
-
     const [
       statsRes,
       usersRes,
       servicesRes,
-      paymentsRes,
-      ordersRes
+      paymentsRes
     ] = await Promise.all([
       api.getDashboardStats(),
-      api.getUsers().catch(() => ({ data: [] })),
-      api.getServices().catch(() => ({ data: [] })),
-      api.getPayments().catch(() => ({ data: [] })),
-      api.getOrders().catch(() => ({ data: [] }))
+
+      api.getUsers().catch(() => ({
+        data: []
+      })),
+
+      api.getServices().catch(() => ({
+        data: []
+      })),
+
+      api.getPayments().catch(() => ({
+        data: []
+      }))
     ]);
 
-    const stats = statsRes.data || {};
+    const stats = statsRes?.data || {};
 
-    const users = getArray(usersRes);
-    const services = getArray(servicesRes);
-    const payments = getArray(paymentsRes);
-    const orders = getArray(ordersRes);
+    const users = Array.isArray(usersRes?.data)
+      ? usersRes.data
+      : [];
 
-    // ===============================================
+    const services = Array.isArray(servicesRes?.data)
+      ? servicesRes.data
+      : [];
+
+    const payments = Array.isArray(paymentsRes?.data)
+      ? paymentsRes.data
+      : [];
+
+    // ===========================================
     // USER LOOKUP
-    // ===============================================
+    // ===========================================
 
     userMap = {};
 
     users.forEach(user => {
-      userMap[user.id] =
-        user.username ||
-        user.email ||
-        'Unknown User';
+      const userId = user.id || user._id;
+
+      if (userId) {
+        userMap[userId] =
+          user.username ||
+          user.email ||
+          'Unknown User';
+      }
     });
 
-    // ===============================================
+    // ===========================================
     // SERVICE LOOKUP
-    // ===============================================
+    // ===========================================
 
     serviceMap = {};
 
     services.forEach(service => {
-      serviceMap[service.id] =
-        service.name ||
-        service.serviceName ||
-        service.title ||
-        'Unknown Service';
+      const serviceId = service.id || service._id;
+
+      if (serviceId) {
+        serviceMap[serviceId] =
+          service.name ||
+          service.serviceName ||
+          service.title ||
+          'Unknown Service';
+      }
     });
 
-    // ===============================================
+    // ===========================================
     // 1. STAT CARDS
-    // Existing layout and order preserved.
-    // ===============================================
+    // ===========================================
 
     const statCards = $$('.stat-card');
 
     if (statCards.length >= 6) {
       const totalRevenue = payments
-        .filter(p => isSuccessfulStatus(p.status))
-        .reduce(
-          (sum, p) => sum + parseFloat(p.amount || 0),
-          0
-        );
+        .filter(payment =>
+          isSuccessfulStatus(payment.status)
+        )
+        .reduce((sum, payment) => {
+          return sum + Number(payment.amount || 0);
+        }, 0);
 
-      statCards[0].querySelector('.stat-card__value').textContent =
-        formatCurrency(totalRevenue);
+      const values = [
+        formatCurrency(totalRevenue),
+        (stats.totalUsers || 0).toLocaleString(),
+        (stats.totalOrders || 0).toLocaleString(),
+        stats.pendingOrders || 0,
+        stats.activeSuppliers || 0,
+        stats.openTickets || 0
+      ];
 
-      statCards[1].querySelector('.stat-card__value').textContent =
-        (stats.totalUsers || 0).toLocaleString();
+      values.forEach((value, index) => {
+        const element = statCards[index]
+          ?.querySelector('.stat-card__value');
 
-      statCards[2].querySelector('.stat-card__value').textContent =
-        (stats.totalOrders || 0).toLocaleString();
-
-      statCards[3].querySelector('.stat-card__value').textContent =
-        stats.pendingOrders || 0;
-
-      statCards[4].querySelector('.stat-card__value').textContent =
-        stats.activeSuppliers || 0;
-
-      statCards[5].querySelector('.stat-card__value').textContent =
-        stats.openTickets || 0;
+        if (element) {
+          element.textContent = value;
+        }
+      });
     }
 
-    // ===============================================
+    // ===========================================
     // 2. REVENUE CHART
-    // Existing chart behavior preserved.
-    // ===============================================
+    // ===========================================
 
     paymentsCache = payments;
 
@@ -233,26 +226,27 @@ export default async function initDashboard() {
 
     if (rangeDropdown) {
       rangeDropdown.addEventListener('change', () => {
-        const days = rangeDropdown.value.includes('7') ? 7 : 30;
+        const days = rangeDropdown.value.includes('7')
+          ? 7
+          : 30;
 
         renderRevenueChart(days);
       });
     }
 
-    // ===============================================
+    // ===========================================
     // 3. RECENT ACTIVITY
-    // Now uses ALL fetched payments, orders and users.
-    // ===============================================
+    // Only last 7 days, maximum 7 events
+    // ===========================================
 
-    renderRecentActivity(payments, orders, users);
+    renderRecentActivity(payments, stats);
 
-    // ===============================================
+    // ===========================================
     // 4. LATEST ORDERS
-    // Now uses the full orders endpoint and sorts
-    // newest first.
-    // ===============================================
+    // Newest orders first
+    // ===========================================
 
-    renderLatestOrders(orders);
+    renderLatestOrders(stats);
 
   } catch (error) {
     console.error('Failed to load dashboard data:', error);
@@ -266,19 +260,20 @@ export default async function initDashboard() {
 function buildDailyRevenue(payments, days) {
   const dayKeys = [];
   const dayMap = {};
+
   const now = new Date();
 
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(
+    const date = new Date(
       now.getFullYear(),
       now.getMonth(),
       now.getDate() - i
     );
 
-    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
     dayMap[key] = {
-      label: d.toLocaleDateString('en-US', {
+      label: date.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric'
       }),
@@ -288,23 +283,29 @@ function buildDailyRevenue(payments, days) {
     dayKeys.push(key);
   }
 
-  payments.forEach(p => {
-    if (!isSuccessfulStatus(p.status)) return;
+  payments.forEach(payment => {
+    if (!isSuccessfulStatus(payment.status)) {
+      return;
+    }
 
-    const d = new Date(p.createdAt);
+    const timestamp = getTimestamp(payment.createdAt);
 
-    if (isNaN(d.getTime())) return;
+    if (!timestamp) {
+      return;
+    }
 
-    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const date = new Date(timestamp);
+
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
     if (dayMap[key]) {
-      dayMap[key].total += parseFloat(p.amount || 0);
+      dayMap[key].total += Number(payment.amount || 0);
     }
   });
 
-  return dayKeys.map(k => ({
-    label: dayMap[k].label,
-    total: dayMap[k].total
+  return dayKeys.map(key => ({
+    label: dayMap[key].label,
+    total: dayMap[key].total
   }));
 }
 
@@ -314,175 +315,313 @@ function renderRevenueChart(days) {
   if (!container) return;
 
   const data = buildDailyRevenue(paymentsCache, days);
-  const maxVal = Math.max(...data.map(d => d.total), 0);
+
+  const maxVal = Math.max(
+    ...data.map(item => item.total),
+    0
+  );
 
   if (maxVal === 0) {
     container.innerHTML = `
-      <p class="text-center text-muted" style="width: 100%; align-self: center;">
+      <p
+        class="text-center text-muted"
+        style="width:100%;align-self:center;">
+
         No revenue recorded in the last ${days} days.
+
       </p>
     `;
+
     return;
   }
 
-  container.innerHTML = data.map(d => `
-    <div class="chart-bar"
-         style="height: ${d.total > 0 ? Math.max((d.total / maxVal) * 100, 3) : 1}%; ${d.total === 0 ? 'opacity: 0.25;' : ''}"
-         title="${d.label}: ${formatCurrency(d.total)}"></div>
+  container.innerHTML = data.map(item => `
+    <div
+      class="chart-bar"
+      style="
+        height: ${
+          item.total > 0
+            ? Math.max((item.total / maxVal) * 100, 3)
+            : 1
+        }%;
+        ${item.total === 0 ? 'opacity:0.25;' : ''}
+      "
+      title="${item.label}: ${formatCurrency(item.total)}">
+
+    </div>
   `).join('');
 }
 
 // ===============================================
-// RECENT ACTIVITY FEED
-// Displays all available events.
+// RECENT ACTIVITY
+//
+// Rules:
+// - Only events from the previous 7 days.
+// - Maximum 7 events.
+// - Newest activity first.
+// - Deposits, orders and registrations.
 // ===============================================
 
-function renderRecentActivity(payments, orders, users) {
+function renderRecentActivity(payments, stats) {
   const list = $('.recent-activity-card .notification-list');
 
   if (!list) return;
 
   const events = [];
 
-  // ===============================================
-  // PAYMENT / DEPOSIT EVENTS
-  // Include successful, pending, failed and other
-  // payment statuses.
-  // ===============================================
+  const now = Date.now();
 
-  payments.forEach(p => {
-    const name = userMap[p.userId] || 'Unknown User';
-    const amount = formatCurrency(p.amount || 0);
-    const method = p.method || 'wallet';
-    const status = normalizeStatus(p.status);
+  const sevenDaysAgo =
+    now - (7 * 24 * 60 * 60 * 1000);
 
-    let icon = 'info';
-    let symbol = '$';
-    let description = `made a deposit of <strong>${amount}</strong> via ${method}`;
+  // ===========================================
+  // DEPOSIT ACTIVITIES
+  // ===========================================
 
+  payments.forEach(payment => {
+    const timestamp = getTimestamp(payment.createdAt);
+
+    // Ignore invalid timestamps
+    if (!timestamp) return;
+
+    // Ignore activities older than 7 days
+    if (timestamp < sevenDaysAgo) return;
+
+    // Ignore future timestamps
+    if (timestamp > now) return;
+
+    const name =
+      userMap[payment.userId] ||
+      userMap[payment.user?._id] ||
+      payment.username ||
+      'Unknown User';
+
+    const amount = formatCurrency(
+      payment.amount || 0
+    );
+
+    const method = payment.method || 'wallet';
+
+    const status = normalizeStatus(payment.status);
+
+    // Successful deposits
     if (isSuccessfulStatus(status)) {
-      icon = 'success';
-      symbol = '$';
-      description = `completed a deposit of <strong>${amount}</strong> via ${method}`;
-    } else if (status === 'pending') {
-      icon = 'warning';
-      symbol = '!';
-      description = `requested a deposit of <strong>${amount}</strong> via ${method} (pending)`;
-    } else if (isFailedStatus(status)) {
-      icon = 'danger';
-      symbol = '!';
-      description = `had a deposit of <strong>${amount}</strong> via ${method} (${status})`;
-    } else if (status) {
-      description = `had a deposit of <strong>${amount}</strong> via ${method} (${status})`;
-    }
+      events.push({
+        ts: timestamp,
+        icon: 'success',
+        symbol: '$',
 
-    events.push({
-      ts: p.createdAt,
-      icon,
-      symbol,
-      html: `<p><strong>${name}</strong> ${description}.</p>`
-    });
+        html: `
+          <p>
+            <strong>${name}</strong>
+            completed a deposit of
+            <strong>${amount}</strong>
+            via ${method}.
+          </p>
+        `
+      });
+
+    // Pending deposits
+    } else if (status === 'pending') {
+      events.push({
+        ts: timestamp,
+        icon: 'warning',
+        symbol: '!',
+
+        html: `
+          <p>
+            <strong>${name}</strong>
+            requested a deposit of
+            <strong>${amount}</strong>
+            via ${method} (pending).
+          </p>
+        `
+      });
+    }
   });
 
-  // ===============================================
-  // ORDER EVENTS
-  // Include every order returned by the orders API.
-  // ===============================================
+  // ===========================================
+  // ORDER ACTIVITIES
+  // ===========================================
 
-  orders.forEach(order => {
-    const name = userMap[order.userId] || 'Unknown User';
+  const recentOrders = Array.isArray(stats.recentOrders)
+    ? stats.recentOrders
+    : [];
+
+  recentOrders.forEach(order => {
+    const timestamp = getTimestamp(order.createdAt);
+
+    if (!timestamp) return;
+    if (timestamp < sevenDaysAgo) return;
+    if (timestamp > now) return;
+
+    const orderUserId =
+      order.userId ||
+      order.user?._id ||
+      order.user?.id;
+
+    const orderServiceId =
+      order.serviceId ||
+      order.service?._id ||
+      order.service?.id;
+
+    const name =
+      userMap[orderUserId] ||
+      order.username ||
+      order.user?.username ||
+      'Unknown User';
 
     const service =
-      serviceMap[order.serviceId] ||
+      serviceMap[orderServiceId] ||
       order.serviceName ||
+      order.service?.name ||
       'Unknown Service';
 
     events.push({
-      ts: order.createdAt,
+      ts: timestamp,
       icon: 'info',
       symbol: 'O',
+
       html: `
         <p>
           New order
-          <strong>#${String(order.id || '').substring(0, 8)}</strong>
-          by <strong>${name}</strong> —
-          ${service}
+          <strong>#${String(order.id || order._id || '').substring(0, 8)}</strong>
+          by <strong>${name}</strong>
+          &mdash; ${service}
           (${formatCurrency(order.charge || 0)}).
         </p>
       `
     });
   });
 
-  // ===============================================
-  // NEW USER EVENTS
-  // Include every user returned by the users API.
-  // ===============================================
+  // ===========================================
+  // NEW USER REGISTRATIONS
+  // ===========================================
 
-  users.forEach(user => {
+  const recentUsers = Array.isArray(stats.recentUsers)
+    ? stats.recentUsers
+    : [];
+
+  recentUsers.forEach(user => {
+    const timestamp = getTimestamp(
+      user.createdAt || user.created_at
+    );
+
+    if (!timestamp) return;
+    if (timestamp < sevenDaysAgo) return;
+    if (timestamp > now) return;
+
     const name =
       user.username ||
       user.email ||
       'Unknown User';
 
     events.push({
-      ts: user.createdAt,
+      ts: timestamp,
       icon: 'info',
       symbol: 'U',
-      html: `<p>New user registered: <strong>${name}</strong>.</p>`
+
+      html: `
+        <p>
+          New user registered:
+          <strong>${name}</strong>.
+        </p>
+      `
     });
   });
 
-  // ===============================================
-  // SORT ALL ACTIVITY NEWEST FIRST
-  // No six-event limit.
-  // ===============================================
+  // ===========================================
+  // SORT NEWEST FIRST
+  // ===========================================
 
-  const latest = sortNewestFirst(events);
+  events.sort((a, b) => b.ts - a.ts);
+
+  // ===========================================
+  // LIMIT TO 7 ACTIVITIES
+  // ===========================================
+
+  const latest = events.slice(0, 7);
+
+  // ===========================================
+  // EMPTY STATE
+  // ===========================================
 
   if (latest.length === 0) {
     list.innerHTML = `
       <li class="notification-item">
-        <div class="notification__icon notification__icon--info">i</div>
-        <div class="notification__content">
-          <p>No recent activity.</p>
-          <span class="notification__time">Just now</span>
+
+        <div class="notification__icon notification__icon--info">
+          i
         </div>
+
+        <div class="notification__content">
+
+          <p>No recent activity in the last 7 days.</p>
+
+          <span class="notification__time">
+            No recent events
+          </span>
+
+        </div>
+
       </li>
     `;
 
     return;
   }
 
-  // Display every available event.
-  list.innerHTML = latest.map(ev => `
+  // ===========================================
+  // DISPLAY ACTIVITY
+  // ===========================================
+
+  list.innerHTML = latest.map(event => `
     <li class="notification-item">
-      <div class="notification__icon notification__icon--${ev.icon}">
-        ${ev.symbol}
+
+      <div class="notification__icon notification__icon--${event.icon}">
+        ${event.symbol}
       </div>
 
       <div class="notification__content">
-        ${ev.html}
-        <span class="notification__time">${timeAgo(ev.ts)}</span>
+
+        ${event.html}
+
+        <span class="notification__time">
+          ${timeAgo(event.ts)}
+        </span>
+
       </div>
+
     </li>
   `).join('');
 }
 
 // ===============================================
 // LATEST ORDERS TABLE
-// Newest orders always appear first.
-// Preserves existing table structure.
+//
+// Rules:
+// - Newest orders first.
+// - Maximum 5 displayed.
+// - Existing table structure preserved.
 // ===============================================
 
-function renderLatestOrders(allOrders) {
+function renderLatestOrders(stats) {
   const tbody = $('.table-card tbody');
 
   if (!tbody) return;
 
-  // Sort the complete orders list by creation time.
-  const orders = sortNewestFirst(allOrders);
+  const orders = Array.isArray(stats.recentOrders)
+    ? stats.recentOrders
+    : [];
 
-  if (orders.length === 0) {
+  // Sort orders by creation time, newest first
+  const sortedOrders = [...orders].sort((a, b) => {
+    return getTimestamp(b.createdAt) - getTimestamp(a.createdAt);
+  });
+
+  // Show only the 5 newest
+  const latestOrders = sortedOrders.slice(0, 5);
+
+  if (latestOrders.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="6" class="text-center">
@@ -494,34 +633,56 @@ function renderLatestOrders(allOrders) {
     return;
   }
 
-  // Keep the dashboard table compact.
-  // Display the 5 newest orders.
-  const latestOrders = orders.slice(0, 5);
-
   tbody.innerHTML = latestOrders.map(order => {
+    const orderUserId =
+      order.userId ||
+      order.user?._id ||
+      order.user?.id;
+
+    const orderServiceId =
+      order.serviceId ||
+      order.service?._id ||
+      order.service?.id;
+
     const userName =
-      userMap[order.userId] ||
+      userMap[orderUserId] ||
+      order.username ||
+      order.user?.username ||
       'Unknown User';
 
     const serviceName =
-      serviceMap[order.serviceId] ||
+      serviceMap[orderServiceId] ||
       order.serviceName ||
+      order.service?.name ||
       'Unknown Service';
 
     const badge = getOrderBadgeClass(order.status);
 
     return `
       <tr>
-        <td>#${String(order.id || '').substring(0, 8)}</td>
+
+        <td>
+          #${String(order.id || order._id || '').substring(0, 8)}
+        </td>
+
         <td>${userName}</td>
+
         <td>${serviceName}</td>
-        <td>${formatCurrency(order.charge || 0)}</td>
+
+        <td>
+          ${formatCurrency(order.charge || 0)}
+        </td>
+
         <td>
           <span class="badge badge--${badge}">
             ${normalizeStatus(order.status) || 'unknown'}
           </span>
         </td>
-        <td>${formatDate(order.createdAt)}</td>
+
+        <td>
+          ${formatDate(order.createdAt)}
+        </td>
+
       </tr>
     `;
   }).join('');
