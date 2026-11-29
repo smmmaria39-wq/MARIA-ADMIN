@@ -1,14 +1,3 @@
-// ===============================================
-// Loader & Skeleton Component
-// ===============================================
-export function showLoader(container) {
- if (container) {
-  container.innerHTML = `<div class="skeleton-loader" style="height: 100%; width: 100%;"></div>`;
- }
-}
-
-export function hideLoader(container) {
- if (container) {
-  container.innerHTML = '';
- }
-}
+// Loading/skeleton helpers. Callers may remove the loader with hideLoader.
+export function showLoader(container){if(typeof container==='string')container=document.querySelector(container);if(!container)return;container.setAttribute('aria-busy','true');if(container.querySelector(':scope > .skeleton-loader'))return;const loader=document.createElement('div');loader.className='skeleton-loader';loader.style.minHeight=container.clientHeight?`${container.clientHeight}px`:'80px';loader.style.width='100%';loader.setAttribute('aria-label','Loading');container.appendChild(loader);}
+export function hideLoader(container){if(typeof container==='string')container=document.querySelector(container);if(!container)return;container.querySelectorAll(':scope > .skeleton-loader').forEach(el=>el.remove());container.removeAttribute('aria-busy');}

@@ -1,13 +1,3 @@
-// ===============================================
-// Chart Component (Pure CSS Bar Chart)
-// ===============================================
+// Lightweight CSS bar-chart renderer, matching existing chart-bar styling.
 import { $ } from '../utils/helpers.js';
-
-export function renderBarChart(containerSelector, data, maxVal) {
- const container = $(containerSelector);
- if (!container) return;
- 
- container.innerHTML = data.map(val => `
-        <div class="chart-bar" style="height: ${(val / maxVal) * 100}%;"></div>
-    `).join('');
-}
+export function renderBarChart(containerSelector,data,maxVal){const container=$(containerSelector);if(!container)return;const values=(Array.isArray(data)?data:[]).map(v=>typeof v==='object'&&v!==null?Number(v.value??v.y??0):Number(v)).map(v=>Number.isFinite(v)?Math.max(0,v):0);const max=Math.max(Number(maxVal)||0,...values);if(!values.length||max<=0){container.replaceChildren();const empty=document.createElement('div');empty.className='chart-empty';empty.textContent='No chart data available';container.appendChild(empty);return;}container.innerHTML=values.map((v,i)=>`<div class="chart-bar" role="img" aria-label="Value ${v}" title="${v}" style="height:${Math.max(v?2:0,Math.min(100,(v/max)*100))}%;" data-index="${i}"></div>`).join('');}

@@ -1,36 +1,5 @@
-// ===============================================
-// Pagination Component
-// ===============================================
+// Pagination renderer (bounded page buttons, preserves existing classes).
 import { $ } from '../utils/helpers.js';
-
-export function renderPagination(containerSelector, currentPage, totalPages, onClick) {
- const container = $(containerSelector);
- if (!container) return;
- 
- container.innerHTML = '';
- 
- // Prev Button
- const prevBtn = document.createElement('button');
- prevBtn.className = 'btn btn--outline btn--sm';
- prevBtn.textContent = 'Prev';
- prevBtn.disabled = currentPage === 1;
- prevBtn.onclick = () => onClick(currentPage - 1);
- container.appendChild(prevBtn);
- 
- // Page Numbers
- for (let i = 1; i <= totalPages; i++) {
-  const btn = document.createElement('button');
-  btn.className = `btn ${i === currentPage ? 'btn--primary' : 'btn--outline'} btn--sm`;
-  btn.textContent = i;
-  btn.onclick = () => onClick(i);
-  container.appendChild(btn);
- }
- 
- // Next Button
- const nextBtn = document.createElement('button');
- nextBtn.className = 'btn btn--outline btn--sm';
- nextBtn.textContent = 'Next';
- nextBtn.disabled = currentPage === totalPages;
- nextBtn.onclick = () => onClick(currentPage + 1);
- container.appendChild(nextBtn);
-}
+export function renderPagination(containerSelector,currentPage,totalPages,onClick){const c=$(containerSelector);if(!c)return;c.replaceChildren();const pages=Math.max(0,Math.floor(Number(totalPages)||0));if(!pages)return;const current=Math.min(pages,Math.max(1,Math.floor(Number(currentPage)||1)));const callback=typeof onClick==='function'?onClick:()=>{};
+ const make=(label,page,disabled,active=false)=>{const b=document.createElement('button');b.type='button';b.className=`btn ${active?'btn--primary':'btn--outline'} btn--sm`;b.textContent=label;b.disabled=disabled;if(active)b.setAttribute('aria-current','page');b.addEventListener('click',()=>callback(page));return b;};
+ c.append(make('Prev',current-1,current===1));const start=Math.max(1,current-2),end=Math.min(pages,start+4);const adjustedStart=Math.max(1,end-4);if(adjustedStart>1){c.append(make('1',1,false));if(adjustedStart>2){const dots=document.createElement('span');dots.textContent='…';dots.className='pagination-ellipsis';c.append(dots);}}for(let p=adjustedStart;p<=end;p++)c.append(make(String(p),p,false,p===current));if(end<pages){if(end<pages-1){const dots=document.createElement('span');dots.textContent='…';dots.className='pagination-ellipsis';c.append(dots);}c.append(make(String(pages),pages,false));}c.append(make('Next',current+1,current===pages));}
