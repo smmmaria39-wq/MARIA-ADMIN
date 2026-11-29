@@ -1,3 +1,20 @@
-// Debounced table search. Reusable; safely handles missing selectors.
+// ===============================================
+// Search Component (Debounced)
+// ===============================================
 import { $, debounce } from '../utils/helpers.js';
-export function initSearch(inputSelector,tableSelector){const input=$(inputSelector),table=$(tableSelector);if(!input||!table||input.dataset.searchBound)return;input.dataset.searchBound='1';const filter=debounce(()=>{const term=input.value.trim().toLocaleLowerCase();table.querySelectorAll('tbody tr').forEach(row=>{const isEmpty=row.querySelector('td[colspan]');row.style.display=isEmpty||row.textContent.toLocaleLowerCase().includes(term)?'':'none';});},250);input.addEventListener('input',filter);input.addEventListener('search',filter);}
+
+export function initSearch(inputSelector, tableSelector) {
+ const input = $(inputSelector);
+ const table = $(tableSelector);
+ if (!input || !table) return;
+ 
+ input.addEventListener('input', debounce((e) => {
+  const term = e.target.value.toLowerCase();
+  const rows = table.querySelectorAll('tbody tr');
+  
+  rows.forEach(row => {
+   const text = row.textContent.toLowerCase();
+   row.style.display = text.includes(term) ? '' : 'none';
+  });
+ }, 300));
+}

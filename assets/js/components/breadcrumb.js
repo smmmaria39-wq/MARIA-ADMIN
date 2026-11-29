@@ -1,3 +1,11 @@
-// Breadcrumb initializer. Uses text nodes for page label.
+// ===============================================
+// Breadcrumb Component
+// ===============================================
 import { $ } from '../utils/helpers.js';
-export function initBreadcrumb(pageName){const c=$('.breadcrumb');if(!c)return;c.replaceChildren();const a=document.createElement('a');a.href='dashboard.html';a.textContent='Admin';c.append(a,document.createTextNode(' / '));const span=document.createElement('span');span.textContent=String(pageName??document.title??'');c.append(span);}
+
+export function initBreadcrumb(pageName) {
+ const container = $('.breadcrumb');
+ if (container) {
+  container.innerHTML = `<a href="dashboard.html">Admin</a> / <span>${pageName}</span>`;
+ }
+}

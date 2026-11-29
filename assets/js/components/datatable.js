@@ -1,3 +1,16 @@
-// Generic table body renderer; rowTemplate may return trusted markup for table rows.
+// ===============================================
+// Datatable Component (Generic Renderer)
+// ===============================================
 import { $ } from '../utils/helpers.js';
-export function renderTable(tbodySelector,data,rowTemplate){const tbody=$(tbodySelector);if(!tbody)return;const rows=Array.isArray(data)?data:[];if(!rows.length){const cols=tbody.closest('table')?.querySelectorAll('thead th').length||1;const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.className='text-center text-muted';td.textContent='No data found.';tr.appendChild(td);tbody.replaceChildren(tr);return;}if(typeof rowTemplate!=='function'){tbody.replaceChildren();return;}tbody.innerHTML=rows.map((item,index)=>{try{return rowTemplate(item,index);}catch(err){console.error('Table row render failed',err);return '';}}).join('');}
+
+export function renderTable(tbodySelector, data, rowTemplate) {
+ const tbody = $(tbodySelector);
+ if (!tbody) return;
+ 
+ if (!data || data.length === 0) {
+  tbody.innerHTML = `<tr><td colspan="100%" class="text-center text-muted">No data found.</td></tr>`;
+  return;
+ }
+ 
+ tbody.innerHTML = data.map(item => rowTemplate(item)).join('');
+}

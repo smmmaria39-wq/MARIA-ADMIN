@@ -1,4 +1,26 @@
-// Toast notifications. Messages are inserted as text to prevent HTML injection.
+// ===============================================
+// Toast Component
+// ===============================================
+
 let toastContainer;
-export function initToasts(){if(toastContainer?.isConnected)return toastContainer;toastContainer=document.querySelector('.toast-container');if(!toastContainer){toastContainer=document.createElement('div');toastContainer.className='toast-container';toastContainer.setAttribute('aria-live','polite');toastContainer.setAttribute('aria-atomic','false');document.body.appendChild(toastContainer);}return toastContainer;}
-export function showToast(message,type='info',duration=3000){const container=initToasts();const allowed=['success','error','warning','info'];const kind=allowed.includes(type)?type:'info';const toast=document.createElement('div');toast.className=`toast ${kind}`;const text=document.createElement('span');text.textContent=String(message??'');toast.appendChild(text);container.appendChild(toast);const ms=Math.max(800,Number(duration)||3000);const timer=setTimeout(()=>{toast.classList.add('toast-dismiss');setTimeout(()=>toast.remove(),350);},ms);toast.addEventListener('click',()=>{clearTimeout(timer);toast.remove();});return toast;}
+
+export function initToasts() {
+ toastContainer = document.createElement('div');
+ toastContainer.className = 'toast-container';
+ document.body.appendChild(toastContainer);
+}
+
+export function showToast(message, type = 'info', duration = 3000) {
+ if (!toastContainer) initToasts();
+ 
+ const toast = document.createElement('div');
+ toast.className = `toast ${type}`;
+ toast.innerHTML = `<span>${message}</span>`;
+ 
+ toastContainer.appendChild(toast);
+ 
+ setTimeout(() => {
+  toast.style.animation = 'slideInRight 0.3s reverse';
+  setTimeout(() => toast.remove(), 300);
+ }, duration);
+}
