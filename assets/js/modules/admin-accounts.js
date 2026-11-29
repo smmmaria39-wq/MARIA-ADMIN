@@ -1,6 +1,7 @@
 // assets/js/modules/admin-accounts.js
 
 import { api } from '../utils/api.js';
+import { escapeHTML } from '../utils/helpers.js';
 
 console.log('[admin-accounts] module loaded');
 
@@ -109,15 +110,15 @@ async function initAdminAccountsPage() {
    accounts.forEach(acc => {
     const row = document.createElement('tr');
     row.innerHTML = `
-                    <td>${acc.id.substring(0, 8)}...</td>
-                    <td>${acc.platform}</td>
-                    <td>@${acc.username}</td>
-                    <td>${parseInt(acc.followers || 0).toLocaleString()}</td>
-                    <td>$${parseFloat(acc.price || 0).toFixed(2)}</td>
-                    <td><span class="status-badge status-badge--${acc.status || 'disabled'}">${acc.status || 'N/A'}</span></td>
+                    <td>${escapeHTML(String(acc.id || '').substring(0, 8))}...</td>
+                    <td>${escapeHTML(acc.platform || '—')}</td>
+                    <td>@${escapeHTML(acc.username || '—')}</td>
+                    <td>${Number(acc.followers || 0).toLocaleString()}</td>
+                    <td>$${Number(acc.price || 0).toFixed(2)}</td>
+                    <td><span class="status-badge status-badge--${escapeHTML(acc.status || 'disabled')}">${escapeHTML(acc.status || 'N/A')}</span></td>
                     <td>
-                        <button class="btn btn--outline btn--sm edit-btn" data-id="${acc.id}">Edit</button>
-                        <button class="btn btn--danger btn--sm delete-btn" data-id="${acc.id}">Delete</button>
+                        <button class="btn btn--outline btn--sm edit-btn" data-id="${escapeHTML(acc.id)}">Edit</button>
+                        <button class="btn btn--danger btn--sm delete-btn" data-id="${escapeHTML(acc.id)}">Delete</button>
                     </td>
                 `;
     tableBody.appendChild(row);
@@ -128,7 +129,7 @@ async function initAdminAccountsPage() {
    
   } catch (err) {
    console.error('Failed to load accounts:', err);
-   tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Failed to load accounts.</td></tr>';
+   tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Failed to load accounts.</td></tr>'; 
   }
  }
  
@@ -140,7 +141,7 @@ async function initAdminAccountsPage() {
    if (dropdown) {
     dropdown.innerHTML = '<option value="">Select Category</option>';
     categories.forEach(cat => {
-     dropdown.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+     dropdown.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)}</option>`);
     });
    }
   } catch (err) {
@@ -162,7 +163,7 @@ async function initAdminAccountsPage() {
    
    try {
     const res = await api.getAccountDetails(accountId);
-    const acc = res.data;
+    const acc = res.data?.account || res.data;
     document.getElementById('accountCategoryId').value = acc.categoryId || '';
     document.getElementById('accountPlatform').value = acc.platform || '';
     document.getElementById('accountUsername').value = acc.username || '';
@@ -248,12 +249,12 @@ async function initAdminAccountsPage() {
    categories.forEach(cat => {
     const item = document.createElement('div');
     item.className = 'category-list-item';
-    item.innerHTML = `<span>${cat.name} (${cat.platform})</span>`;
+    item.innerHTML = `<span>${escapeHTML(cat.name)} (${escapeHTML(cat.platform)})</span>`;
     list.appendChild(item);
    });
   } catch (err) {
    console.error('Failed to load categories:', err);
-   list.innerHTML = `<p class="text-danger">Error: ${err.message}</p>`;
+   list.innerHTML = `<p class="text-danger">Error: ${escapeHTML(err.message)}</p>`;
   }
  }
  

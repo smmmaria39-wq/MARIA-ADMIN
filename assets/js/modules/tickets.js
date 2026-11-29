@@ -3,6 +3,7 @@
 // ===============================================
 
 import { api } from '../utils/api.js';
+import { escapeHTML } from '../utils/helpers.js';
 import { showToast } from '../components/toast.js';
 
 let activeTicketId = null;
@@ -49,18 +50,18 @@ async function loadTickets() {
   } else {
    ticketList.innerHTML = tickets.map(ticket => {
     const metaHtml = [];
-    if (ticket.orderId) metaHtml.push(`<span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 2px;">Order ID: ${ticket.orderId}</span>`);
-    if (ticket.requestType) metaHtml.push(`<span style="font-size: 12px; color: var(--text-secondary); display: block;">Request: ${ticket.requestType}</span>`);
+    if (ticket.orderId) metaHtml.push(`<span style="font-size: 12px; color: var(--text-secondary); display: block; margin-top: 2px;">Order ID: ${escapeHTML(ticket.orderId)}</span>`);
+    if (ticket.requestType) metaHtml.push(`<span style="font-size: 12px; color: var(--text-secondary); display: block;">Request: ${escapeHTML(ticket.requestType)}</span>`);
     
     return `
-        <div class="ticket-item" data-ticket-id="${ticket.id}">
+        <div class="ticket-item" data-ticket-id="${escapeHTML(ticket.id)}">
             <div class="ticket-item__top">
-                <span class="ticket-item__name">${ticket.username || ticket.userId}</span>
+                <span class="ticket-item__name">${escapeHTML(ticket.username || ticket.userId)}</span>
                 <span class="ticket-item__time">${ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : ''}</span>
             </div>
             ${metaHtml.length ? `<div style="margin-bottom: 5px;">${metaHtml.join('')}</div>` : ''}
-            <p class="ticket-item__msg"><strong>${ticket.subject}</strong> - ${ticket.status}</p>
-            <span class="badge badge--${ticket.priority === 'high' ? 'danger' : 'warning'}">${ticket.priority}</span>
+            <p class="ticket-item__msg"><strong>${escapeHTML(ticket.subject)}</strong> - ${escapeHTML(ticket.status)}</p>
+            <span class="badge badge--${ticket.priority === 'high' ? 'danger' : 'warning'}">${escapeHTML(ticket.priority || 'medium')}</span>
         </div>
       `;
    }).join('');
@@ -74,7 +75,7 @@ async function loadTickets() {
    });
   }
  } catch (error) {
-  ticketList.innerHTML = `<p class="text-danger">Error: ${error.message}</p>`;
+  ticketList.innerHTML = `<p class="text-danger">Error: ${escapeHTML(error.message)}</p>`;
  }
 }
 
@@ -115,10 +116,10 @@ async function loadTicket(event, ticketId) {
   
   if (chatBody && ticket) {
    let metaHtml = '<div style="margin-bottom: 15px; font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">';
-   if (ticket.username) metaHtml += `User: ${ticket.username}<br>`;
-   if (ticket.orderId) metaHtml += `Order ID: ${ticket.orderId}<br>`;
-   metaHtml += `Status: <span class="badge badge--${ticket.status === 'open' ? 'success' : 'muted'}">${ticket.status}</span><br>`;
-   metaHtml += `Priority: ${ticket.priority || 'Medium'}`;
+   if (ticket.username) metaHtml += `User: ${escapeHTML(ticket.username)}<br>`;
+   if (ticket.orderId) metaHtml += `Order ID: ${escapeHTML(ticket.orderId)}<br>`;
+   metaHtml += `Status: <span class="badge badge--${ticket.status === 'open' ? 'success' : 'muted'}">${escapeHTML(ticket.status)}</span><br>`;
+   metaHtml += `Priority: ${escapeHTML(ticket.priority || 'Medium')}`;
    metaHtml += '</div>';
    
    if (messages.length === 0) {
@@ -128,7 +129,7 @@ async function loadTicket(event, ticketId) {
     chatBody.innerHTML = metaHtml + messages.map(msg => `
           <div class="chat-message ${msg.isAdmin ? 'chat-message--right' : 'chat-message--left'}">
             <div class="avatar">${msg.isAdmin ? 'AD' : 'U'}</div>
-            <div class="chat-content">${msg.message}</div>
+            <div class="chat-content">${escapeHTML(msg.message)}</div>
           </div>
         `).join('');
     chatBody.scrollTop = chatBody.scrollHeight;

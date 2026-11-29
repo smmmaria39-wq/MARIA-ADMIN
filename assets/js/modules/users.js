@@ -1,118 +1,40 @@
 import { api } from '../utils/api.js';
-import { $ } from '../utils/helpers.js';
+import { $, escapeHTML } from '../utils/helpers.js';
 import { formatCurrency, formatDate } from '../utils/formatter.js';
 import { showToast } from '../components/toast.js';
-
-// FIX: Store users in module scope to allow client-side search/filtering without re-fetching
 let allUsers = [];
-
 export default async function initUsers() {
-  const tbody = $('.datatable tbody');
-  if (!tbody) return;
-  
+  const tbody = $('.datatable tbody'); if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="10">Loading users…</td></tr>';
   try {
-    tbody.innerHTML = `<tr><td colspan="10" class="text-center">Loading users...</td></tr>`;
-    const response = await api.getUsers();
-    allUsers = response.data || [];
+    const response = await api.getUsers(); allUsers = Array.isArray(response?.data) ? response.data : (Array.isArray(response) ? response : []);
     renderUsers(allUsers);
-    
-    // FIX: Attach event listeners for search and filter
-    const searchInput = $('#user-search');
-    const statusFilter = $('#status-filter');
-    
-    if (searchInput) searchInput.addEventListener('input', applyFilters);
-    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
-    
-  } catch (error) {
-    console.error('Error loading users:', error);
-    tbody.innerHTML = `<tr><td colspan="10" class="text-center text-danger">Failed to load users.</td></tr>`;
-  }
+    $('#user-search')?.addEventListener('input', applyFilters); $('#status-filter')?.addEventListener('change', applyFilters);
+  } catch (error) { tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger">Users failed to load.</td></tr>'; showToast(error.message, 'error'); }
 }
-
-// FIX: Dedicated render function
-function renderUsers(usersToRender) {
-  const tbody = $('.datatable tbody');
-  if (!tbody) return;
-  
-  if (usersToRender.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" class="text-center">No users found.</td></tr>`;
-    return;
-  }
-  
-  tbody.innerHTML = usersToRender.map(user => {
-    // FIX: Robust fallbacks for phone number and account ID to prevent crashes
-    const phone = user.phoneNumber || user.phone || '';
-    const cleanPhone = phone ? phone.replace(/\s+/g, '').replace(/^\+/, '') : '';
-    const waLink = cleanPhone ? `https://wa.me/${cleanPhone}` : '#';
-    const phoneHtml = cleanPhone 
-      ? `<a href="${waLink}" target="_blank" style="color: var(--primary-color); text-decoration: none;">${phone}</a>` 
-      : 'N/A';
-      
-    const accountId = user.accountId || user.account_id || 'N/A';
-    const status = user.status || 'active';
-    const role = user.role || 'user';
-    const balance = user.balance || 0;
-    const createdAt = user.createdAt || null;
-    
-    // FIX: Exactly 10 <td> elements to match the 10 <th> elements in HTML
-    return `
-      <tr>
-        <td>${user.id || 'N/A'}</td>
-        <td>${user.username || 'N/A'}</td>
-        <td>${user.email || 'N/A'}</td>
-        <td>${phoneHtml}</td>
-        <td>${accountId}</td>
-        <td>${formatCurrency(balance)}</td>
-        <td><span class="badge badge--${status === 'active' ? 'success' : 'danger'}">${status}</span></td>
-        <td>${role}</td>
-        <td>${formatDate(createdAt)}</td>
-        <td>
-          <button class="btn btn--outline btn--sm" onclick="toggleUserStatus('${user.id}', '${status}')">
-            ${status === 'active' ? 'Suspend' : 'Activate'}
-          </button>
-        </td>
-      </tr>
-    `;
+function renderUsers(rows) {
+  const tbody = $('.datatable tbody'); if (!tbody) return;
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="10" class="text-center">No users found.</td></tr>'; return; }
+  tbody.innerHTML = rows.map((user) => {
+    const rawPhone = String(user.phoneNumber || user.phone || '');
+    const phone = rawPhone.replace(/[^\d]/g, '');
+    const phoneHtml = phone ? `<a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">${escapeHTML(rawPhone)}</a>` : 'N/A';
+    const status = String(user.status || 'active').toLowerCase();
+    const role = String(user.role || 'user');
+    const id = escapeHTML(user.id || 'N/A');
+    return `<tr><td>${id}</td><td>${escapeHTML(user.username || 'N/A')}</td><td>${escapeHTML(user.email || 'N/A')}</td><td>${phoneHtml}</td><td>${escapeHTML(user.accountId || user.account_id || 'N/A')}</td><td>${formatCurrency(user.balance || 0)}</td><td><span class="badge badge--${status === 'active' ? 'success' : 'danger'}">${escapeHTML(status)}</span></td><td>${escapeHTML(role)}</td><td>${formatDate(user.createdAt)}</td><td><button type="button" class="btn btn--outline btn--sm" data-user-status="${id}" data-status="${escapeHTML(status)}">${status === 'active' ? 'Suspend' : 'Activate'}</button></td></tr>`;
   }).join('');
+  tbody.querySelectorAll('[data-user-status]').forEach((button) => button.addEventListener('click', () => toggleUserStatus(button.dataset.userStatus, button.dataset.status, button)));
 }
-
-// FIX: Client-side filter logic
 function applyFilters() {
-  const searchInput = $('#user-search');
-  const statusFilter = $('#status-filter');
-  
-  const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
-  const statusValue = statusFilter ? statusFilter.value : 'all';
-  
-  const filtered = allUsers.filter(user => {
-    const matchesSearch = !searchTerm || 
-      (user.username && user.username.toLowerCase().includes(searchTerm)) ||
-      (user.email && user.email.toLowerCase().includes(searchTerm)) ||
-      (user.id && user.id.toLowerCase().includes(searchTerm)) ||
-      (user.accountId && String(user.accountId).toLowerCase().includes(searchTerm)) ||
-      (user.phoneNumber && user.phoneNumber.toLowerCase().includes(searchTerm));
-      
-    const matchesStatus = statusValue === 'all' || user.status === statusValue;
-    
-    return matchesSearch && matchesStatus;
-  });
-  
-  renderUsers(filtered);
+  const term = ($('#user-search')?.value || '').trim().toLowerCase(), status = $('#status-filter')?.value || 'all';
+  renderUsers(allUsers.filter((user) => (!term || [user.username, user.email, user.id, user.accountId, user.account_id, user.phone, user.phoneNumber].join(' ').toLowerCase().includes(term)) && (status === 'all' || String(user.status || 'active').toLowerCase() === status)));
 }
-
-window.toggleUserStatus = async (userId, currentStatus) => {
-  const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
-  try {
-    await api.updateUserStatus(userId, newStatus);
-    showToast(`User ${newStatus === 'active' ? 'activated' : 'suspended'} successfully`, 'success');
-    
-    // FIX: Update local state and re-render to preserve search/filter context
-    const userIndex = allUsers.findIndex(u => u.id === userId);
-    if (userIndex !== -1) {
-      allUsers[userIndex].status = newStatus;
-    }
-    applyFilters(); 
-  } catch (error) {
-    showToast('Failed to update user status', 'error');
-  }
-};
+async function toggleUserStatus(userId, currentStatus, button) {
+  const next = currentStatus === 'active' ? 'suspended' : 'active';
+  if (!confirm(`${next === 'suspended' ? 'Suspend' : 'Activate'} this user?`)) return;
+  if (button) button.disabled = true;
+  try { await api.updateUserStatus(userId, next); const user = allUsers.find((item) => String(item.id) === String(userId)); if (user) user.status = next; showToast(`User ${next} successfully.`, 'success'); applyFilters(); }
+  catch (error) { showToast(error.message || 'Failed to update user status.', 'error'); if (button) button.disabled = false; }
+}
+window.toggleUserStatus = toggleUserStatus;
