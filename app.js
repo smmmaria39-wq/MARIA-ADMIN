@@ -1,4 +1,19 @@
-// SMMMARIA Admin bootstrapping: page guard, shared UI, page module, PWA.
+// ===============================================
+// App.js - Admin Main Entry Point
+// ===============================================
+
+// 1. Route Guard (Must be at the very top)
+const adminPublicPages = ['login.html', '404.html', ''];
+const currentAdminPage = window.location.pathname.split('/').pop().toLowerCase();
+
+if (!adminPublicPages.includes(currentAdminPage) && !currentAdminPage.includes('login')) {
+ const token = localStorage.getItem('smmmaria_token');
+ if (!token) {
+  window.location.href = 'login.html';
+ }
+}
+
+// 2. Imports (Using ./ because they are in the same js/ folder)
 import { initTheme } from './utils/storage.js';
 import { initSidebar } from './components/sidebar.js';
 import { initNavbar } from './components/navbar.js';
@@ -6,48 +21,35 @@ import { initModals } from './components/modal.js';
 import { initToasts } from './components/toast.js';
 import { initFooter } from './components/footer.js';
 import { initDropdowns } from './components/dropdown.js';
-import { showPageSkeleton, hidePageSkeleton } from './components/loader.js';
 import { handleLogin, handleLogout } from './modules/auth.js';
-import { initPWA } from './utils/pwa.js';
 
+// Expose Auth functions to window for HTML inline events (onsubmit/onclick)
 window.handleLogin = handleLogin;
 window.handleLogout = handleLogout;
 
-const publicPages = new Set(['login.html', '404.html', 'index.html', '']);
-const pageFile = location.pathname.split('/').pop().toLowerCase();
-const token = (() => { try { return localStorage.getItem('smmmaria_token'); } catch (_) { return null; } })();
-if (!publicPages.has(pageFile) && !token) location.replace('login.html');
-
-const aliases = { 'admin-chat': 'chat', 'create-child-panel': 'create-panel', 'child-panel-details': 'panel-details', 'child-panel-wallet': 'panel-wallet' };
-const boot = async () => {
-  if (!publicPages.has(pageFile) && !token) return;
-  initTheme();
-  initSidebar();
-  initNavbar();
-  initModals();
-  initToasts();
-  initFooter();
-  initDropdowns();
-  initPWA();
-
-  const requested = document.body.dataset.page;
-  const moduleName = aliases[requested] || requested;
-  if (!moduleName || moduleName === 'login') { hidePageSkeleton(); return; }
-  showPageSkeleton();
+document.addEventListener('DOMContentLoaded', async () => {
+ // Initialize Theme
+ initTheme();
+ 
+ // Initialize Global UI Components
+ initSidebar();
+ initNavbar();
+ initModals();
+ initToasts();
+ initFooter();
+ initDropdowns();
+ 
+ // Load the specific module for the current page
+ const pageName = document.body.getAttribute('data-page');
+ 
+ if (pageName && pageName !== 'login') {
   try {
-    const pageModule = await import(`./modules/${moduleName}.js`);
-    if (typeof pageModule.default === 'function') await pageModule.default();
-    else throw new Error(`Page module '${moduleName}' has no initializer.`);
+   const module = await import(`./modules/${pageName}.js`);
+   if (module && typeof module.default === 'function') {
+    module.default();
+   }
   } catch (error) {
-    console.error(`Admin page initialization failed (${moduleName}):`, error);
-    const main = document.querySelector('.content-area');
-    if (main && !main.querySelector('[data-module-error]')) {
-      const notice = document.createElement('section'); notice.className = 'card load-error'; notice.dataset.moduleError = 'true'; notice.setAttribute('role', 'alert');
-      const title = document.createElement('h2'); title.textContent = 'This page could not load';
-      const message = document.createElement('p'); message.textContent = error?.message || 'An unexpected error occurred.';
-      const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn btn--primary'; retry.textContent = 'Reload page'; retry.addEventListener('click', () => location.reload());
-      notice.append(title, message, retry); main.prepend(notice);
-    }
-  } finally { hidePageSkeleton(); }
-};
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
+   console.warn(`No specific module found for page: ${pageName}`, error);
+  }
+ }
+});
