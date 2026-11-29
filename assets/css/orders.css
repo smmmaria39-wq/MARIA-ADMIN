@@ -1,67 +1,661 @@
-/* ===============================================
-   Orders Page Specific CSS
-   =============================================== */
+/* =========================================================
+   SMMMARIA ADMIN — ORDERS PAGE
+   File: assets/css/orders.css
+========================================================= */
 
-.table-card {
-    padding: var(--spacing-lg);
+/* =========================
+   ORDERS PAGE BASE
+========================= */
+
+body[data-page="orders"] {
+    overflow-x: hidden;
 }
 
-.table-toolbar {
+body[data-page="orders"] .content-area {
+    min-width: 0;
+}
+
+body[data-page="orders"] .page-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--spacing-lg);
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--spacing-md);
+    gap: 16px;
+    margin-bottom: 20px;
 }
 
-.table-filters {
+body[data-page="orders"] .page-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+body[data-page="orders"] .breadcrumb {
+    margin-bottom: 10px;
+}
+
+/* =========================
+   PAGE ACTIONS
+========================= */
+
+body[data-page="orders"] .page-actions {
     display: flex;
-    gap: var(--spacing-sm);
+    align-items: center;
     flex-wrap: wrap;
+    gap: 10px;
 }
 
-.form-input--sm {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    font-size: var(--fs-sm);
-    min-width: 150px;
+body[data-page="orders"] .page-actions .btn {
+    white-space: nowrap;
 }
 
-.table-actions {
+/* =========================
+   ORDERS TOOLBAR
+========================= */
+
+body[data-page="orders"] .orders-toolbar {
     display: flex;
-    gap: var(--spacing-sm);
-}
-
-/* Ensure tables don't break layout on mobile */
-.table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-.table {
-    min-width: 800px; /* Forces horizontal scroll on small screens */
-}
-
-.table thead th {
-    background-color: var(--bg-input);
-    color: var(--text-muted);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-size: var(--fs-xs);
-    padding: var(--spacing-sm) var(--spacing-md);
-    text-align: left;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
     border-bottom: 1px solid var(--border-color);
+}
+
+body[data-page="orders"] .orders-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+}
+
+body[data-page="orders"] .orders-filters input,
+body[data-page="orders"] .orders-filters select {
+    min-height: 38px;
+}
+
+body[data-page="orders"] #orders-search {
+    min-width: 240px;
+    flex: 1;
+}
+
+body[data-page="orders"] #orders-status-filter {
+    min-width: 155px;
+}
+
+body[data-page="orders"] #orders-user-filter {
+    min-width: 180px;
+}
+
+body[data-page="orders"] .orders-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* =========================
+   TABLE CARD
+========================= */
+
+body[data-page="orders"] .table-card {
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+body[data-page="orders"] .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+body[data-page="orders"] .table-responsive::-webkit-scrollbar {
+    height: 7px;
+}
+
+body[data-page="orders"] .table-responsive::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 20px;
+}
+
+body[data-page="orders"] .table-responsive::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =========================
+   ORDERS TABLE
+========================= */
+
+body[data-page="orders"] #orders-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+}
+
+body[data-page="orders"] #orders-table th,
+body[data-page="orders"] #orders-table td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+body[data-page="orders"] #orders-table th {
+    padding: 13px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+body[data-page="orders"] #orders-table td {
+    padding: 13px 12px;
+    font-size: 13px;
+}
+
+/* =========================
+   GROUPED USER ORDER CARDS
+========================= */
+
+body[data-page="orders"] .order-user-card {
+    margin: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    box-shadow: none;
+}
+
+body[data-page="orders"] .order-user-card:first-child {
+    margin-top: 16px;
+}
+
+body[data-page="orders"] .order-user-card:last-child {
+    margin-bottom: 16px;
+}
+
+body[data-page="orders"] .order-user-card .card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+body[data-page="orders"] .order-user-card .card__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+body[data-page="orders"] .order-user-card .table-responsive {
+    border-radius: 0 0 12px 12px;
+}
+
+body[data-page="orders"] .order-user-card table {
+    min-width: 1100px;
+    width: 100%;
+}
+
+body[data-page="orders"] .order-user-card th {
+    padding: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
-.table tbody td {
-    padding: var(--spacing-md);
-    border-bottom: 1px solid var(--border-color-light);
-    color: var(--text-primary);
+body[data-page="orders"] .order-user-card td {
+    padding: 14px 12px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+body[data-page="orders"] .order-user-card tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+body[data-page="orders"] .order-user-card tbody tr:hover {
+    background: var(--hover-bg, rgba(255, 255, 255, 0.025));
+}
+
+/* =========================
+   ORDER LINKS
+========================= */
+
+body[data-page="orders"] .text-link {
+    color: var(--primary-color, #3b82f6);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+body[data-page="orders"] .text-link:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   PROGRESS BARS
+========================= */
+
+body[data-page="orders"] .progress-bar {
+    position: relative;
+    width: 90px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--border-color, #334155);
+}
+
+body[data-page="orders"] .progress-bar__fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        #d99a24,
+        #f5c451
+    );
+    transition: width 0.35s ease;
+}
+
+body[data-page="orders"] td .progress-bar + small {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+/* =========================
+   ORDER STATUS BADGES
+========================= */
+
+body[data-page="orders"] .badge--completed {
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+body[data-page="orders"] .badge--processing,
+body[data-page="orders"] .badge--in_progress {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.12);
+}
+
+body[data-page="orders"] .badge--pending {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+body[data-page="orders"] .badge--partial {
+    color: #a78bfa;
+    background: rgba(139, 92, 246, 0.12);
+}
+
+body[data-page="orders"] .badge--failed {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+body[data-page="orders"] .badge--canceled,
+body[data-page="orders"] .badge--cancelled {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+/* =========================
+   ORDER ACTION BUTTONS
+========================= */
+
+body[data-page="orders"] .order-user-card .btn {
     white-space: nowrap;
 }
 
-/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
-/* Order page responsive controls */
-.order-filters,.orders-toolbar{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}.order-filters label{display:grid;gap:.35rem}.order-status,.order-actions{white-space:nowrap}.order-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.order-detail-grid>*{min-width:0}
+body[data-page="orders"] .order-user-card .btn--sm {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+
+body[data-page="orders"] #orders-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+body[data-page="orders"] #orders-pagination button {
+    min-width: 38px;
+}
+
+body[data-page="orders"] #orders-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* =========================
+   USER ORDERS VIEW
+========================= */
+
+body[data-page="orders"] #user-orders-view {
+    display: none;
+}
+
+body[data-page="orders"] #user-orders-view.active {
+    display: block;
+}
+
+body[data-page="orders"] .user-orders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+body[data-page="orders"] .user-orders-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body[data-page="orders"] #user-orders-table {
+    min-width: 1050px;
+    width: 100%;
+}
+
+body[data-page="orders"] #user-orders-table th,
+body[data-page="orders"] #user-orders-table td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* =========================
+   USER ACCOUNT INFORMATION
+========================= */
+
+body[data-page="orders"] .user-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+body[data-page="orders"] .user-info-item {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--card-bg);
+    overflow-wrap: anywhere;
+}
+
+body[data-page="orders"] .user-info-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+body[data-page="orders"] .user-info-value {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   ORDER DETAILS MODAL
+========================= */
+
+body[data-page="orders"] #order-details-modal {
+    display: none;
+}
+
+body[data-page="orders"] #order-details-modal.active {
+    display: flex;
+}
+
+body[data-page="orders"] .order-details-content {
+    width: 100%;
+    max-width: 750px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+body[data-page="orders"] .order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+body[data-page="orders"] .order-detail-item {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+body[data-page="orders"] .order-detail-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+body[data-page="orders"] .order-detail-value {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   EMPTY / LOADING STATES
+========================= */
+
+body[data-page="orders"] .orders-empty-state,
+body[data-page="orders"] .orders-loading-state {
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--text-muted, #94a3b8);
+}
+
+body[data-page="orders"] .text-center {
+    text-align: center;
+}
+
+body[data-page="orders"] .text-muted {
+    color: var(--text-muted, #94a3b8);
+}
+
+body[data-page="orders"] .text-danger {
+    color: #ef4444;
+}
+
+/* =========================
+   DARK THEME
+========================= */
+
+html[data-theme="dark"] body[data-page="orders"] .order-user-card {
+    background: #1e293b;
+}
+
+html[data-theme="dark"] body[data-page="orders"] .order-user-card th {
+    background: #253449;
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] body[data-page="orders"] .order-user-card td {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] body[data-page="orders"] .order-user-card tbody tr:hover {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+/* =========================
+   LIGHT THEME
+========================= */
+
+html[data-theme="light"] body[data-page="orders"] .order-user-card {
+    background: #ffffff;
+}
+
+html[data-theme="light"] body[data-page="orders"] .order-user-card th {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+html[data-theme="light"] body[data-page="orders"] .order-user-card td {
+    color: #334155;
+}
+
+html[data-theme="light"] body[data-page="orders"] .order-user-card tbody tr:hover {
+    background: rgba(15, 23, 42, 0.025);
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 1100px) {
+
+    body[data-page="orders"] .orders-toolbar {
+        align-items: stretch;
+    }
+
+    body[data-page="orders"] .orders-filters {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .orders-actions {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .user-info-grid {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
+    }
+
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+
+    body[data-page="orders"] .page-header {
+        align-items: flex-start;
+    }
+
+    body[data-page="orders"] .page-title {
+        font-size: 1.25rem;
+    }
+
+    body[data-page="orders"] .page-actions {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .page-actions .btn {
+        flex: 1;
+    }
+
+    body[data-page="orders"] .orders-toolbar {
+        padding: 12px;
+    }
+
+    body[data-page="orders"] .orders-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    body[data-page="orders"] #orders-search,
+    body[data-page="orders"] #orders-status-filter,
+    body[data-page="orders"] #orders-user-filter {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body[data-page="orders"] .orders-actions .btn {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .order-user-card {
+        margin: 10px;
+    }
+
+    body[data-page="orders"] .order-user-card .card__header {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    body[data-page="orders"] .order-user-card .card__header > div {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .order-user-card .card__header .btn {
+        flex: 1;
+    }
+
+    body[data-page="orders"] .user-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-page="orders"] .user-orders-header {
+        align-items: flex-start;
+    }
+
+    body[data-page="orders"] .user-orders-actions {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .user-orders-actions .btn {
+        width: 100%;
+    }
+
+    body[data-page="orders"] .order-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-page="orders"] .order-details-content {
+        max-height: 90vh;
+    }
+
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 480px) {
+
+    body[data-page="orders"] .page-title {
+        font-size: 1.1rem;
+    }
+
+    body[data-page="orders"] .order-user-card .card__title {
+        font-size: 14px;
+    }
+
+    body[data-page="orders"] .order-user-card {
+        border-radius: 8px;
+    }
+
+    body[data-page="orders"] #orders-pagination {
+        padding: 12px;
+    }
+
+}
