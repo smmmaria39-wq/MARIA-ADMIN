@@ -1,25 +1,9 @@
-// ===============================================
-// Constants
-// ===============================================
-
-export const USER_ROLES = {
- USER: 'user',
- ADMIN: 'admin',
- SUPER_ADMIN: 'super_admin'
-};
-
-export const ORDER_STATUS = {
- PENDING: 'pending',
- PROCESSING: 'processing',
- COMPLETED: 'completed',
- PARTIAL: 'partial',
- CANCELLED: 'cancelled',
- REFUNDED: 'refunded'
-};
-
-export const TICKET_STATUS = {
- OPEN: 'open',
- AWAITING_ADMIN: 'awaiting_admin_reply',
- AWAITING_USER: 'awaiting_user_reply',
- CLOSED: 'closed'
-};
+export const API_BASE_URL = 'https://smmmaria-backend-production-4513.up.railway.app/api/v1';
+export const TOKEN_KEY = 'smmmaria_token';
+export const THEME_KEY = 'smmmaria_admin_theme';
+export const SIDEBAR_KEY = 'admin_sidebar_collapsed';
+export const REQUEST_TIMEOUT_MS = 25000;
+export const PAGE_SIZE_DEFAULT = 25;
+export const ORDER_STATUSES = ['pending', 'processing', 'completed', 'partial', 'cancelled', 'refunded', 'failed'];
+export const PAYMENT_STATUSES = ['pending', 'processing', 'completed', 'approved', 'rejected', 'failed', 'cancelled', 'expired'];
+export const ADMIN_ROLES = ['admin', 'super_admin'];
