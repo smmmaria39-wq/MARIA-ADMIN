@@ -42,3 +42,7 @@
 .chart-bar:hover {
     opacity: 1;
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Responsive chart canvas wrappers */
+.chart-card,.chart-container,.chart-wrapper{position:relative;width:100%;min-width:0;overflow:hidden}.chart-card{padding:1rem}.chart-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.8rem}.chart-container canvas,.chart-wrapper canvas{max-width:100%;height:auto}.chart-empty{min-height:160px;display:grid;place-items:center;color:var(--text-muted)}

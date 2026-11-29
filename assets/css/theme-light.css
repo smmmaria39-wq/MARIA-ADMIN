@@ -23,3 +23,7 @@ html[data-theme="light"] {
  --sidebar-text-active: #FFFFFF;
  --sidebar-hover: rgba(255, 255, 255, 0.05);
 }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Light theme contrast and surfaces */
+html[data-theme="light"]{color-scheme:light;--bg-body:#f4f6fa;--bg-card:#fff;--bg-sidebar:#fff;--bg-navbar:#fff;--bg-input:#f8fafc;--bg-hover:#eef2f7;--text-primary:#172033;--text-secondary:#4c5a70;--text-muted:#718096;--text-inverse:#fff;--border-color:#dfe5ee;--border-color-light:#edf1f6;--sidebar-text:#526176;--sidebar-text-active:#172033;--sidebar-hover:#f1f4f8}html[data-theme="light"] body{background:var(--bg-body);color:var(--text-primary)}html[data-theme="light"] .sidebar__logo{color:var(--text-primary)}html[data-theme="light"] .table th{background:#f1f4f8}

@@ -4,3 +4,7 @@
 .toast.success{border-left:4px solid #16a34a}.toast.error{border-left:4px solid #dc2626}.toast.warning{border-left:4px solid #d97706}.toast.info{border-left:4px solid #2563eb}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.toast-container{left:12px;right:12px;top:12px;max-width:none}.toast{width:100%}}
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Toast safe-area placement */
+.toast-container{top:calc(14px + var(--safe-top));right:calc(14px + var(--safe-right));left:auto;max-width:min(420px,calc(100vw - 28px - var(--safe-left) - var(--safe-right)));z-index:var(--z-toast)}.toast{border-radius:var(--radius-md);background:var(--bg-card);color:var(--text-primary);border-color:var(--border-color);box-shadow:var(--shadow-lg);overflow-wrap:anywhere}

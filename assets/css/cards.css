@@ -112,3 +112,7 @@
 .notification__icon--info { background: var(--color-info-bg); color: var(--color-info); }
 .notification__content p { font-size: var(--fs-sm); margin-bottom: 2px; }
 .notification__time { font-size: var(--fs-xs); color: var(--text-muted); }
+
+/* ===== SMMMARIA CSS UPGRADE LAYER ===== */
+/* Cards and statistic panels */
+.card,.stat-card,.dashboard-card,.chart-card,.table-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);min-width:0;overflow:hidden}.card:hover,.stat-card:hover{border-color:color-mix(in srgb,var(--color-gold) 25%,var(--border-color))}.card-header,.card__header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:1rem 1.15rem;border-bottom:1px solid var(--border-color)}.card-body,.card__body{padding:1.1rem}.card-footer,.card__footer{padding:.9rem 1.1rem;border-top:1px solid var(--border-color)}.stat-card{padding:clamp(14px,1.5vw,22px)}.stat-card .stat-value{font-size:clamp(1.35rem,2vw,1.8rem);font-weight:750;letter-spacing:-.03em}.stat-card .stat-label{font-size:.88rem;color:var(--text-muted)}.stat-card .stat-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--color-gold) 12%,var(--bg-card));color:var(--color-gold)}
